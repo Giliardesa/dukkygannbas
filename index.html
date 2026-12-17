@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dukky Gannbas · Fabricante de produtos de limpeza no Vale do Aço</title>
+<meta name="description" content="Dukky Gannbas: produtos de limpeza com fábrica própria em Santana do Paraíso (MG) desde 2018.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#050b1a; --bg2:#0a1630; --ink:#eaf3ff; --muted:#9fb3d1;
+    --brand:#16c6f0; --brand2:#3a7bff; --accent:#7cf2c4; --pink:#ff6fb5;
+    --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
+    --radius:22px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;line-height:1.6}
+  h1,h2,h3,.logo{font-family:Sora,sans-serif;letter-spacing:-.02em}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+
+  /* ---------- 3D canvas ---------- */
+  #scene{position:fixed;inset:0;width:100%;height:100vh;z-index:0;pointer-events:none}
+  .page{position:relative;z-index:1}
+
+  /* ---------- nav ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+      padding:18px 5vw;transition:.4s;backdrop-filter:blur(0)}
+  nav.scrolled{background:rgba(5,11,26,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 5vw}
+  .logo{font-weight:800;font-size:1.35rem;display:flex;align-items:center;gap:10px}
+  .logo .drop{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+      background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 0 22px var(--brand)}
+  .logo b{color:var(--brand)}
+  nav ul{display:flex;gap:30px;list-style:none;font-size:.95rem;color:var(--muted)}
+  nav ul a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 26px;border-radius:999px;font-weight:600;
+       background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 10px 30px -8px var(--brand);
+       transition:transform .25s, box-shadow .25s;border:0;cursor:pointer;font-size:.98rem}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 18px 40px -10px var(--brand)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--brand)}
+  .menu-btn{display:none;background:none;border:0;color:var(--ink);font-size:1.6rem;cursor:pointer}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;align-items:center;padding:120px 5vw 60px}
+  .tag{display:inline-flex;gap:8px;align-items:center;padding:8px 16px;border:1px solid var(--line);border-radius:999px;
+       font-size:.85rem;color:var(--accent);background:rgba(124,242,196,.06);margin-bottom:26px}
+  .tag i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .hero h1{font-size:clamp(2.6rem,6vw,5.4rem);line-height:1.02;font-weight:800}
+  .grad{background:linear-gradient(100deg,var(--brand) 10%,var(--accent) 50%,var(--brand2) 90%);
+        -webkit-background-clip:text;background-clip:text;color:transparent;background-size:200%;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:200%}}
+  .hero p{color:var(--muted);font-size:1.15rem;max-width:520px;margin:26px 0 36px}
+  .hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .scroll-hint{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:.8rem;
+       display:flex;flex-direction:column;align-items:center;gap:8px;letter-spacing:.2em}
+  .scroll-hint span{width:22px;height:36px;border:2px solid var(--muted);border-radius:14px;position:relative}
+  .scroll-hint span:after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;border-radius:2px;background:var(--brand);
+       transform:translateX(-50%);animation:wheel 1.6s infinite}
+  @keyframes wheel{to{transform:translate(-50%,12px);opacity:0}}
+
+  /* ---------- sections ---------- */
+  section{padding:120px 5vw;position:relative}
+  .eyebrow{color:var(--brand);font-weight:600;letter-spacing:.2em;font-size:.8rem;text-transform:uppercase}
+  h2{font-size:clamp(2rem,4.2vw,3.4rem);line-height:1.1;margin:14px 0 20px;font-weight:700}
+  .lead{color:var(--muted);max-width:640px;font-size:1.08rem}
+  .glass{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);
+         border-radius:var(--radius);backdrop-filter:blur(16px)}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:-40px;padding:0 5vw}
+  .stat{padding:30px 26px}
+  .stat strong{font-family:Sora;font-size:2.6rem;display:block;font-weight:800}
+  .stat strong em{font-style:normal;color:var(--brand)}
+  .stat small{color:var(--muted)}
+
+  /* fábrica */
+  .fabrica{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .fab-visual{perspective:1200px}
+  .fab-card{aspect-ratio:4/3;border-radius:28px;overflow:hidden;position:relative;transform-style:preserve-3d;
+            transform:rotateY(-12deg) rotateX(6deg);transition:transform .6s;
+            background:radial-gradient(circle at 30% 20%,#1a3d7a,#071229);border:1px solid var(--line);
+            box-shadow:0 40px 80px -30px rgba(22,198,240,.45)}
+  .fab-card:hover{transform:rotateY(0) rotateX(0)}
+  .fab-card img{width:100%;height:100%;object-fit:cover}
+  .fab-placeholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);padding:30px}
+  .fab-placeholder svg{width:90px;margin:0 auto 14px;opacity:.8}
+  .fab-badge{position:absolute;left:-24px;bottom:-24px;padding:20px 24px;transform:translateZ(60px)}
+  .fab-badge strong{font-family:Sora;font-size:2rem;color:var(--accent)}
+  .checks{list-style:none;margin-top:28px;display:grid;gap:14px}
+  .checks li{display:flex;gap:14px;align-items:flex-start}
+  .checks li:before{content:"✓";flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+       background:rgba(22,198,240,.15);color:var(--brand);font-weight:700}
+
+  /* produtos */
+  .head-row{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap;margin-bottom:40px}
+  .filters{display:flex;gap:10px;flex-wrap:wrap}
+  .filters button{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);
+       cursor:pointer;font:inherit;font-size:.9rem;transition:.25s}
+  .filters button.on,.filters button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px}
+  .prod{perspective:900px}
+  .prod .inner{border-radius:var(--radius);overflow:hidden;transform-style:preserve-3d;transition:transform .15s ease-out, box-shadow .3s;
+       background:var(--card);border:1px solid var(--line);height:100%;display:flex;flex-direction:column}
+  .prod:hover .inner{box-shadow:0 30px 60px -25px rgba(22,198,240,.55)}
+  .prod .img{aspect-ratio:1;overflow:hidden;background:linear-gradient(160deg,#10254d,#081329);position:relative}
+  .prod .img img{width:100%;height:100%;object-fit:cover;transition:transform .6s;transform:translateZ(0)}
+  .prod:hover .img img{transform:scale(1.07)}
+  .prod .info{padding:18px 20px 22px;transform:translateZ(30px)}
+  .prod .cat{font-size:.75rem;color:var(--brand);text-transform:uppercase;letter-spacing:.15em;font-weight:600}
+  .prod h3{font-size:1.05rem;margin-top:6px;font-weight:600}
+  .prod .shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.25),transparent 45%);opacity:0;transition:opacity .3s}
+  .prod:hover .shine{opacity:1}
+  .prod.hide{display:none}
+
+  /* linhas */
+  .lines{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:50px}
+  .line-card{padding:34px 30px;transition:transform .4s}
+  .line-card:hover{transform:translateY(-8px)}
+  .line-card .ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:1.6rem;margin-bottom:20px;
+       background:linear-gradient(135deg,rgba(22,198,240,.25),rgba(58,123,255,.15));border:1px solid var(--line)}
+  .line-card h3{font-size:1.25rem;margin-bottom:8px}
+  .line-card p{color:var(--muted);font-size:.95rem}
+
+  /* marquee */
+  .marquee{overflow:hidden;padding:26px 0;border-block:1px solid var(--line);background:rgba(255,255,255,.02)}
+  .marquee .track{display:flex;gap:60px;width:max-content;animation:mq 40s linear infinite;font-family:Sora;font-size:1.6rem;font-weight:700;color:rgba(234,243,255,.25)}
+  .marquee .track span:nth-child(odd){color:rgba(22,198,240,.6)}
+  @keyframes mq{to{transform:translateX(-50%)}}
+
+  /* CTA */
+  .cta{padding:80px 6vw;text-align:center;overflow:hidden;position:relative}
+  .cta:before{content:"";position:absolute;width:600px;height:600px;border-radius:50%;left:50%;top:-300px;transform:translateX(-50%);
+       background:radial-gradient(circle,rgba(22,198,240,.35),transparent 65%)}
+  .cta h2{position:relative}
+  .cta .ctas{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px;position:relative}
+
+  /* faq */
+  .faq{display:grid;gap:14px;margin-top:40px;max-width:860px}
+  .faq details{padding:22px 26px;cursor:pointer}
+  .faq summary{font-family:Sora;font-weight:600;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;gap:20px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary:after{content:"+";color:var(--brand);font-size:1.4rem;line-height:1;transition:transform .3s}
+  .faq details[open] summary:after{transform:rotate(45deg)}
+  .faq details p{color:var(--muted);margin-top:12px}
+
+  /* contato */
+  .contact{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px}
+  .contact .glass{padding:30px}
+  .contact h3{font-size:1rem;color:var(--muted);font-weight:500;margin-bottom:8px}
+  .contact p{font-size:.95rem;font-weight:600;overflow-wrap:anywhere}
+  .contact a:hover{color:var(--brand)}
+
+  footer{padding:40px 5vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;color:var(--muted);font-size:.9rem}
+
+  .wa-float{position:fixed;right:22px;bottom:22px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;
+       box-shadow:0 10px 30px -5px rgba(37,211,102,.6);transition:transform .3s}
+  .wa-float:hover{transform:scale(1.1)}
+  .wa-float svg{width:32px;fill:#fff}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+
+  @media (max-width:1200px){.contact{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:900px){
+    nav ul{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:rgba(5,11,26,.96);padding:24px 5vw;gap:18px}
+    nav ul.open{display:flex}
+    .menu-btn{display:block}
+    nav .btn{display:none}
+    .hero{grid-template-columns:1fr;text-align:left;padding-top:110px;min-height:auto;padding-bottom:50vh}
+    .stats{grid-template-columns:repeat(2,1fr);margin-top:0}
+    .fabrica{grid-template-columns:1fr}
+    .lines,.contact{grid-template-columns:1fr}
+    section{padding:90px 5vw}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<div class="page">
+<nav id="nav">
+  <a href="#topo" class="logo"><span class="drop"></span>Dukky<b>Gannbas</b></a>
+  <ul id="menu">
+    <li><a href="#fabrica">A fábrica</a></li>
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#linhas">Linhas</a></li>
+    <li><a href="#kits">Kits</a></li>
+    <li><a href="#duvidas">Dúvidas</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a class="btn js-wa" href="#" target="_blank" rel="noopener">Fale conosco</a>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="topo">
+  <div class="rv">
+    <span class="tag"><i></i>Fábrica própria desde 2018</span>
+    <h1>Limpeza que<br><span class="grad">brilha de verdade.</span></h1>
+    <p>Produtos de limpeza com qualidade de fábrica, feitos em Santana do Paraíso (MG) para a sua casa, o seu comércio e a sua revenda.</p>
+    <div class="ctas">
+      <a href="#produtos" class="btn">Ver produtos →</a>
+      <a class="btn ghost js-wa" href="#" target="_blank" rel="noopener">Quero revender</a>
+    </div>
+  </div>
+  <div></div>
+  <div class="scroll-hint"><span></span>ROLE</div>
+</header>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="glass stat rv"><strong><span class="count" data-to="2018">0</span></strong><small>Ano de fundação da fábrica</small></div>
+  <div class="glass stat rv"><strong><span class="count" data-to="25">0</span><em>+</em></strong><small>Produtos no portfólio</small></div>
+  <div class="glass stat rv"><strong><span class="count" data-to="6">0</span></strong><small>Linhas de produtos</small></div>
+  <div class="glass stat rv"><strong><span class="count" data-to="100">0</span><em>%</em></strong><small>Produção própria</small></div>
+</div>
+
+<!-- FÁBRICA -->
+<section id="fabrica">
+  <div class="fabrica">
+    <div class="rv">
+      <span class="eyebrow">Nossa fábrica</span>
+      <h2>Do nosso tanque<br>para a sua casa.</h2>
+      <p class="lead">A Dukky Gannbas é uma empresa mineira fabricante de saneantes e domissanitários. Desde 2018 produzimos em fábrica própria em <strong>Santana do Paraíso, no Vale do Aço (MG)</strong>, com preços competitivos, excelência no atendimento e respeito ao meio ambiente.</p>
+      <ul class="checks">
+        <li><div><strong>Fábrica própria</strong><br><span style="color:var(--muted)">Produção local, com padrão de qualidade em todos os lotes.</span></div></li>
+        <li><div><strong>Fórmulas eficientes</strong><br><span style="color:var(--muted)">Rendimento alto e perfume que dura.</span></div></li>
+        <li><div><strong>Respeito ao meio ambiente</strong><br><span style="color:var(--muted)">Cuidado com a natureza do desenvolvimento à produção.</span></div></li>
+        <li><div><strong>Atendimento a revendas</strong><br><span style="color:var(--muted)">Condições especiais para mercados, distribuidores e revendedores.</span></div></li>
+      </ul>
+    </div>
+    <div class="fab-visual rv">
+      <div class="fab-card" id="fabCard">
+        <!-- TROCAR: coloque aqui a foto da fábrica: <img src="fabrica.jpg" alt="Fábrica Dukky Gannbas"> -->
+        <div class="fab-placeholder">
+          <div>
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 58V30l14 8V30l14 8V30l14 8V10h12v48z"/><path d="M12 48h6M26 48h6M40 48h6"/></svg>
+            Foto da fábrica<br><small>Santana do Paraíso · MG</small>
+          </div>
+        </div>
+        <div class="glass fab-badge"><strong>2018</strong><br><small style="color:var(--muted)">fabricando qualidade</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee"><div class="track" id="marquee"></div></div>
+
+<!-- PRODUTOS -->
+<section id="produtos">
+  <div class="head-row rv">
+    <div>
+      <span class="eyebrow">Portfólio</span>
+      <h2>Nossos produtos</h2>
+      <p class="lead">Uma linha completa para cozinha, roupas, pisos, ambientes e carro.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- LINHAS -->
+<section id="linhas">
+  <div class="rv">
+    <span class="eyebrow">Linhas</span>
+    <h2>Uma solução para cada canto.</h2>
+  </div>
+  <div class="lines">
+    <div class="glass line-card rv"><div class="ic">🍽️</div><h3>Cozinha</h3><p>Detergentes líquidos e em gel que tiram a gordura sem esforço.</p></div>
+    <div class="glass line-card rv"><div class="ic">👕</div><h3>Roupas</h3><p>Lava-roupas, sabão em pó e amaciante para roupas limpas e cheirosas.</p></div>
+    <div class="glass line-card rv"><div class="ic">🧽</div><h3>Pisos e superfícies</h3><p>Limpadores perfumados, multiuso, pinho, água sanitária e cloro gel.</p></div>
+    <div class="glass line-card rv"><div class="ic">🌸</div><h3>Aromatizantes</h3><p>Fragrâncias marcantes para deixar a casa com cheiro de limpo.</p></div>
+    <div class="glass line-card rv"><div class="ic">🧴</div><h3>Higiene</h3><p>Álcool gel para o dia a dia da família e do comércio.</p></div>
+    <div class="glass line-card rv"><div class="ic">🚗</div><h3>Automotivo</h3><p>Shampoo automotivo para lavar o carro com brilho e proteção.</p></div>
+  </div>
+</section>
+
+<!-- KITS -->
+<section id="kits">
+  <div class="rv">
+    <span class="eyebrow">Kits</span>
+    <h2>Kits prontos para cada necessidade.</h2>
+    <p class="lead">Combinações dos nossos produtos para facilitar sua compra.</p>
+  </div>
+  <div class="lines">
+    <div class="glass line-card rv"><div class="ic">🌿</div><h3>Kit Sítio</h3><p>Para propriedades rurais: limpeza pesada, pisos, roupas e desinfecção.</p><p style="margin-top:18px"><a class="btn ghost js-kit" data-kit="Kit Sítio" href="#">Pedir orçamento</a></p></div>
+    <div class="glass line-card rv"><div class="ic">🏠</div><h3>Kit Residencial</h3><p>O essencial para a casa: cozinha, banheiro, roupas e aromatizantes.</p><p style="margin-top:18px"><a class="btn ghost js-kit" data-kit="Kit Residencial" href="#">Pedir orçamento</a></p></div>
+    <div class="glass line-card rv"><div class="ic">🏢</div><h3>Kit Comercial</h3><p>Para empresas, lojas e condomínios: volumes maiores e alto rendimento.</p><p style="margin-top:18px"><a class="btn ghost js-kit" data-kit="Kit Comercial" href="#">Pedir orçamento</a></p></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="duvidas">
+  <div class="rv">
+    <span class="eyebrow">Dúvidas</span>
+    <h2>Perguntas frequentes</h2>
+  </div>
+  <div class="faq">
+    <details class="glass rv"><summary>Posso comprar os produtos online?</summary><p>Não. É possível fazer apenas uma pré-encomenda. A venda final depende da disponibilidade em estoque e da logística de entrega, no caso de cliente final. Se você é revendedor, fale conosco para solicitar uma cotação.</p></details>
+    <details class="glass rv"><summary>Como faço para comprar os produtos?</summary><p>Entre em contato pelo WhatsApp ou por e-mail e teremos prazer em ajudar.</p></details>
+    <details class="glass rv"><summary>Tenho uma distribuidora e quero vender Dukky Gannbas. Como faço?</summary><p>Fale com a nossa equipe comercial pelo WhatsApp ou pelo e-mail de vendas e retornaremos em breve.</p></details>
+    <details class="glass rv"><summary>Qual o prazo de entrega para o meu negócio?</summary><p>As entregas dependem da disponibilidade de estoque. Para uma previsão exata, entre em contato e faça uma cotação.</p></details>
+  </div>
+</section>
+
+<!-- CTA -->
+<section>
+  <div class="glass cta rv">
+    <span class="eyebrow">Revenda</span>
+    <h2>Leve a Dukky Gannbas<br>para o seu negócio.</h2>
+    <p class="lead" style="margin:0 auto;position:relative">Condições especiais para mercados, distribuidores e revendedores. Fale com a nossa equipe.</p>
+    <div class="ctas">
+      <a class="btn js-wa" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      <a class="btn ghost js-ig" href="#" target="_blank" rel="noopener">Seguir no Instagram</a>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="rv">
+    <span class="eyebrow">Contato</span>
+    <h2>Vamos conversar?</h2>
+  </div>
+  <div class="contact">
+    <div class="glass rv"><h3>WhatsApp</h3><p class="js-wa-text">—</p></div>
+    <div class="glass rv"><h3>Instagram</h3><p><a class="js-ig js-ig-text" href="#" target="_blank" rel="noopener">—</a></p></div>
+    <div class="glass rv"><h3>Orçamentos</h3><p class="js-mail">—</p></div>
+    <div class="glass rv"><h3>Matriz e fábrica</h3><p class="js-addr">—</p></div>
+  </div>
+</section>
+
+<footer>
+  <span>© <span id="yr"></span> Dukky Gannbas · Produtos de Limpeza</span>
+  <span>Fabricante de produtos de limpeza · Santana do Paraíso · Vale do Aço · MG</span>
+</footer>
+</div>
+
+<a class="wa-float js-wa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.1-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5 2.4 3.7 5.8 5.2c2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.3z"/></svg>
+</a>
+
+<script>
+/* ================= CONFIGURAÇÃO (edite aqui) ================= */
+const CONFIG = {
+  whatsapp: "5531971799915",  // DDI + DDD + número, só dígitos
+  whatsappLabel: "(31) 97179-9915",
+  instagram: "dukkygannbasprodutosdelimpeza",
+  endereco: "Rua Contorno, 10 · Casa 02 · Área Rural<br>Santana do Paraíso · MG · 35179-000",
+  emailVendas: "vendas@dukkygannbas.com.br",
+  emailGeral: "dukkygannbas@gmail.com",
+  mensagemWhats: "Olá! Vim pelo site da Dukky Gannbas e gostaria de saber mais sobre os produtos."
+};
+
+/* Fotos dos produtos: IDs dos arquivos na pasta do Google Drive.
+   Para trocar uma foto, troque o "id" (ou use "src" com qualquer link de imagem). */
+const PRODUTOS = [
+  {n:"Detergente Gel Lama Negra",          c:"Cozinha",       id:"1KIpJ-dzN0xjilu7L0ZuxfC3PrRmyX0Vx"},
+  {n:"Detergente Neutro Concentrado",      c:"Cozinha",       id:"1LFEe1-HrtpMgi5IAtT1phCw1x-rld6-4"},
+  {n:"Detergente TRIX",                    c:"Cozinha",       id:"1V-0BmQqbtXa1ViVZd3cDn9YcsUnFF4ih"},
+  {n:"Shampoo Lava-Roupas Tomket Rosa",    c:"Roupas",        id:"1WpRUuwIYyczVFnQjEOJNlOdKvlQXcO7K"},
+  {n:"Lava-Roupas Limpeza Profunda",       c:"Roupas",        id:"1EVa7R4la4NGw0BKS4Y2L5T-CGorIcTaw"},
+  {n:"Sabão em Pó",                        c:"Roupas",        id:"1g9PZhPGTeX0yfacm21Bwqi4DaiKplpH1"},
+  {n:"Amaciante Azul",                     c:"Roupas",        id:"1nWFqTmrJwwi8r1Sxrjnvgvg4IOCT4B6N"},
+  {n:"Limpador Perfumado Lavanda Blue",    c:"Pisos",         id:"1Hr-9cOwfUathZYJwd5DFfW5tmuhwSfHs"},
+  {n:"Limpador Perfumado Flor do Nilo",    c:"Pisos",         id:"1xmMb1dW-aTC7Z3QDKjG-Db1acps2JhWw"},
+  {n:"Limpador Perfumado Rosas",           c:"Pisos",         id:"1knTl3ihbYky3hMXBYK2EbWsX2ed5hrK3"},
+  {n:"Limpador Perfumado Eucalipto",       c:"Pisos",         id:"17f87suLGJNGPdRaBQgV4_QQ3cb1ZGYJy"},
+  {n:"Limpador de Pinho Brix",             c:"Pisos",         id:"1Bx6ZWysI8XApJUShgDntavn2FWa0pS1M"},
+  {n:"Multiuso WooHoo!",                   c:"Pisos",         id:"1rWm0_NMYFM6uzpWp32T1fYK4UEDdVbB6"},
+  {n:"Sabão Pastoso Pinho Plus",           c:"Pisos",         id:"1VBFG8afLElM3wruk3_Lf5_KhxQqCU7_t"},
+  {n:"Água Sanitária Vilarejo",            c:"Pisos",         id:"1guqcmlUrpXhmyOYNMs985UYtHmdAtvBl"},
+  {n:"Cloro Gel Extrai",                   c:"Pisos",         id:"1OB0PVBt6ndEN3ihjQr0GYc4YLnndFip3"},
+  {n:"Limpa-Vidros ALPHA X",               c:"Pisos",         id:"1KBA71onhuSfHT3keQW7biM2IyjXbfYTG"},
+  {n:"Desodorizante Ayda Holl",            c:"Aromatizantes", id:"12sL9Uma-Rq3N7GYnSDfxxQDCyIpU9Nkv"},
+  {n:"Aromatizador Pétalas de Rosas",      c:"Aromatizantes", id:"1vugmIjqG2oZwHuiZS-KndAsAcI-UUeiJ"},
+  {n:"Aromatizante Angelus",               c:"Aromatizantes", id:"1zSf6ETIKzcCRYU368-QHJqb4IDzl9ZJ1"},
+  {n:"Aromatizante Flor de Borboletas",    c:"Aromatizantes", id:"1lPU-w0sqJGEF8BHgvEUNV62RelCH4Kgy"},
+  {n:"Álcool Gel Priori",                  c:"Higiene",       id:"11GTF20lhd0shKPfmVrPRFg-qtsuBIyMJ"},
+  {n:"Shampoo Automotivo Autochamps",      c:"Automotivo",    id:"11zzjdhTLhGMahwFmCqPQNSwsTq3imYBt"},
+];
+/* ============================================================= */
+
+const imgSrc = p => p.src || `https://lh3.googleusercontent.com/d/${p.id}=w900`;
+const imgAlt = p => `https://drive.google.com/thumbnail?id=${p.id}&sz=w900`;
+
+// contatos
+const waLink = CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(CONFIG.mensagemWhats)}` : "#contato";
+document.querySelectorAll(".js-wa").forEach(a=>{a.href=waLink; if(!CONFIG.whatsapp)a.removeAttribute("target")});
+const igLink = `https://www.instagram.com/${CONFIG.instagram}/`;
+document.querySelectorAll(".js-ig").forEach(a=>a.href=igLink);
+document.querySelector(".js-ig-text").textContent = "@"+CONFIG.instagram;
+document.querySelector(".js-wa-text").textContent = CONFIG.whatsappLabel || "Em breve";
+document.querySelector(".js-addr").innerHTML = CONFIG.endereco;
+document.querySelector(".js-mail").innerHTML = `<a href="mailto:${CONFIG.emailVendas}">${CONFIG.emailVendas}</a><br><small style="color:var(--muted);font-weight:400">Trabalhe conosco: <a href="mailto:${CONFIG.emailGeral}">${CONFIG.emailGeral}</a></small>`;
+document.querySelectorAll(".js-kit").forEach(a=>{a.target="_blank";a.rel="noopener";
+  a.href=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Olá! Vim pelo site e gostaria de um orçamento do "+a.dataset.kit+".")}`});
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+// produtos
+const grid = document.getElementById("grid");
+grid.innerHTML = PRODUTOS.map(p=>`
+  <article class="prod rv" data-c="${p.c}">
+    <div class="inner">
+      <div class="img"><img loading="lazy" src="${imgSrc(p)}" data-alt="${p.id?imgAlt(p):""}" alt="${p.n}"
+        onerror="if(this.dataset.alt&&this.src!==this.dataset.alt){this.src=this.dataset.alt}"><div class="shine"></div></div>
+      <div class="info"><span class="cat">${p.c}</span><h3>${p.n}</h3></div>
+    </div>
+  </article>`).join("");
+
+const cats = ["Todos", ...new Set(PRODUTOS.map(p=>p.c))];
+const filters = document.getElementById("filters");
+filters.innerHTML = cats.map((c,i)=>`<button class="${i?"":"on"}" data-c="${c}">${c}</button>`).join("");
+filters.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  filters.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".prod").forEach(el=>el.classList.toggle("hide", b.dataset.c!=="Todos" && el.dataset.c!==b.dataset.c));
+});
+
+// tilt 3D nos cards
+document.addEventListener("pointermove",e=>{
+  const card=e.target.closest?.(".prod"); if(!card)return;
+  const r=card.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  card.querySelector(".inner").style.transform=`rotateY(${(x-.5)*16}deg) rotateX(${(.5-y)*16}deg)`;
+  card.style.setProperty("--x",x*100+"%"); card.style.setProperty("--y",y*100+"%");
+});
+document.addEventListener("pointerout",e=>{
+  const card=e.target.closest?.(".prod"); if(card && !card.contains(e.relatedTarget)) card.querySelector(".inner").style.transform="";
+});
+
+// marquee
+const words=["Fábrica própria","Desde 2018","Santana do Paraíso","Qualidade","Perfume que dura","Rendimento"];
+document.getElementById("marquee").innerHTML=[...words,...words,...words,...words].map(w=>`<span>${w}</span><span>✦</span>`).join("");
+
+// nav
+const nav=document.getElementById("nav");
+addEventListener("scroll",()=>nav.classList.toggle("scrolled",scrollY>40),{passive:true});
+document.getElementById("menuBtn").onclick=()=>document.getElementById("menu").classList.toggle("open");
+document.querySelectorAll("#menu a").forEach(a=>a.onclick=()=>document.getElementById("menu").classList.remove("open"));
+
+// reveal + contadores
+const io=new IntersectionObserver(es=>es.forEach(en=>{
+  if(!en.isIntersecting)return; en.target.classList.add("in"); io.unobserve(en.target);
+  en.target.querySelectorAll(".count").forEach(c=>{
+    const to=+c.dataset.to, from=to>1000?to-40:0, t0=performance.now();
+    (function step(t){const k=Math.min(1,(t-t0)/1600), e=1-Math.pow(1-k,3);
+      c.textContent=Math.round(from+(to-from)*e); if(k<1)requestAnimationFrame(step)})(t0);
+  });
+}),{threshold:.15});
+document.querySelectorAll(".rv").forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+"ms";io.observe(el)});
+</script>
+
+<!-- ================= CENA 3D (Three.js) ================= -->
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const canvas=document.getElementById("scene");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+
+const scene=new THREE.Scene();
+scene.background=null;
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+
+const camera=new THREE.PerspectiveCamera(35,1,.1,100);
+camera.position.set(0,0,12);
+
+// luzes coloridas
+const l1=new THREE.PointLight(0x16c6f0,60,30); l1.position.set(-5,3,5); scene.add(l1);
+const l2=new THREE.PointLight(0x7cf2c4,40,30); l2.position.set(5,-3,4); scene.add(l2);
+const l3=new THREE.PointLight(0x3a7bff,50,30); l3.position.set(3,5,-3); scene.add(l3);
+
+// ---- frasco (garrafa de detergente estilizada) ----
+const bottle=new THREE.Group();
+const prof=[[0,-2.2],[1.05,-2.2],[1.2,-2.05],[1.22,-1.2],[1.15,0.6],[1.18,1.1],[0.95,1.55],[0.45,1.85],[0.42,2.15],[0,2.15]]
+  .map(([x,y])=>new THREE.Vector2(x,y));
+const glassGeo=new THREE.LatheGeometry(prof,96);
+const glassMat=new THREE.MeshPhysicalMaterial({color:0xcfefff,metalness:0,roughness:.04,
+  clearcoat:1,clearcoatRoughness:.03,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:2.2,
+  iridescence:.4,iridescenceIOR:1.3});
+bottle.add(new THREE.Mesh(glassGeo,glassMat));
+// líquido
+const liqProf=[[0,-2.1],[1.08,-2.1],[1.12,-1.2],[1.06,.5],[0,.5]].map(([x,y])=>new THREE.Vector2(x,y));
+const liqMat=new THREE.MeshPhysicalMaterial({color:0x16c6f0,roughness:.15,clearcoat:1,transparent:true,opacity:.92,emissive:0x0a4a7a,emissiveIntensity:.5});
+const liquid=new THREE.Mesh(new THREE.LatheGeometry(liqProf,96),liqMat); bottle.add(liquid);
+// tampa
+const cap=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.55,64),
+  new THREE.MeshPhysicalMaterial({color:0x3a7bff,roughness:.25,clearcoat:1,metalness:.1}));
+cap.position.y=2.42; bottle.add(cap);
+const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,.35,32),cap.material); nozzle.position.y=2.85; bottle.add(nozzle);
+// rótulo
+const lab=document.createElement("canvas"); lab.width=1024; lab.height=512;
+const g=lab.getContext("2d");
+const grd=g.createLinearGradient(0,0,1024,0); grd.addColorStop(0,"#0b2a5c"); grd.addColorStop(1,"#1a5fd1");
+g.fillStyle=grd; g.fillRect(0,0,1024,512);
+g.fillStyle="#fff"; g.textAlign="center"; g.font="800 96px Sora, sans-serif"; g.fillText("DUKKY",512,230);
+g.fillStyle="#7cf2c4"; g.font="700 64px Sora, sans-serif"; g.fillText("GANNBAS",512,320);
+g.fillStyle="rgba(255,255,255,.7)"; g.font="500 34px Inter, sans-serif"; g.fillText("Produtos de Limpeza",512,390);
+const labTex=new THREE.CanvasTexture(lab); labTex.colorSpace=THREE.SRGBColorSpace;
+const label=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,1.5,96,1,true,-Math.PI*.55,Math.PI*1.1),
+  new THREE.MeshPhysicalMaterial({map:labTex,roughness:.35,clearcoat:.6}));
+label.position.y=-.45; label.scale.set(1.03,1,1.03); bottle.add(label);
+bottle.rotation.z=-.18;
+scene.add(bottle);
+
+// ---- bolhas de sabão iridescentes ----
+const bubbleMat=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0,metalness:.2,
+  iridescence:1,iridescenceIOR:1.3,iridescenceThicknessRange:[100,800],transparent:true,opacity:.18,depthWrite:false,envMapIntensity:3,clearcoat:1});
+const bubbles=[];
+const bGeo=new THREE.SphereGeometry(1,48,48);
+for(let i=0;i<34;i++){
+  const m=new THREE.Mesh(bGeo,bubbleMat);
+  const s=.12+Math.random()*.55; m.scale.setScalar(s);
+  m.position.set((Math.random()-.5)*16,(Math.random()-.5)*10,(Math.random()-.5)*6-1);
+  m.userData={v:.004+Math.random()*.012,ph:Math.random()*6.28,s};
+  scene.add(m); bubbles.push(m);
+}
+// partículas (espuma fina)
+const pts=new THREE.BufferGeometry(), N=600, arr=new Float32Array(N*3);
+for(let i=0;i<N*3;i++)arr[i]=(Math.random()-.5)*22;
+pts.setAttribute("position",new THREE.BufferAttribute(arr,3));
+const dust=new THREE.Points(pts,new THREE.PointsMaterial({color:0x9fe8ff,size:.035,transparent:true,opacity:.6}));
+scene.add(dust);
+
+// ---- layout responsivo ----
+let mobile=false;
+function resize(){
+  const w=innerWidth,h=innerHeight; mobile=w<900;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+}
+addEventListener("resize",resize); resize();
+
+const mouse={x:0,y:0};
+addEventListener("pointermove",e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5});
+
+const clock=new THREE.Clock();
+function tick(){
+  const t=clock.getElapsedTime();
+  const sp=Math.min(1,scrollY/innerHeight);              // progresso no hero
+  const baseX=mobile?.6:3.2, baseY=mobile?-4.1:-.1;
+  bottle.position.x=THREE.MathUtils.lerp(baseX, mobile?0:4.5, sp);
+  bottle.position.y=baseY+Math.sin(t*1.2)*.15 + sp*2.5;
+  bottle.rotation.y=t*.35 + scrollY*.004 + mouse.x*.6;
+  bottle.rotation.x=mouse.y*.3;
+  const sc=(mobile?.62:1)*(1-sp*.35); bottle.scale.setScalar(sc);
+  bottle.visible = scrollY < innerHeight*1.6;
+  canvas.style.opacity = 1 - Math.min(.55, Math.max(0, scrollY/innerHeight - .6) * .8);
+  liqMat.color.setHSL(.53+Math.sin(t*.3)*.04,.85,.5);
+
+  bubbles.forEach(b=>{
+    b.position.y+=b.userData.v; b.position.x+=Math.sin(t+b.userData.ph)*.003;
+    const k=1+Math.sin(t*2+b.userData.ph)*.04; b.scale.set(b.userData.s*k,b.userData.s/k,b.userData.s*k);
+    if(b.position.y>6)b.position.y=-6;
+  });
+  dust.rotation.y=t*.02; dust.position.y=-scrollY*.002;
+  camera.position.x+=(mouse.x*1.2-camera.position.x)*.04;
+  camera.position.y+=(-mouse.y*.8-camera.position.y)*.04;
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+  requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>
