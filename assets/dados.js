@@ -13,12 +13,12 @@ window.CONFIG = {
    ou use "src" com o caminho/link de qualquer imagem (ex.: "assets/produtos/flor-do-nilo.jpg").
    "destaque: true" = aparece no carrossel da página inicial. */
 window.PRODUTOS = [
+  {n:"Limpa-Vidros ALPHA X",               c:"Pisos",         id:"1KBA71onhuSfHT3keQW7biM2IyjXbfYTG", destaque:true},
   {n:"Limpador Perfumado Flor do Nilo",    c:"Pisos",         id:"1xmMb1dW-aTC7Z3QDKjG-Db1acps2JhWw", destaque:true},
   {n:"Detergente Gel Lama Negra",          c:"Cozinha",       id:"1KIpJ-dzN0xjilu7L0ZuxfC3PrRmyX0Vx", destaque:true},
   {n:"Água Sanitária Vilarejo",            c:"Pisos",         id:"1guqcmlUrpXhmyOYNMs985UYtHmdAtvBl", destaque:true},
   {n:"Shampoo Lava-Roupas Tomket Rosa",    c:"Roupas",        id:"1WpRUuwIYyczVFnQjEOJNlOdKvlQXcO7K", destaque:true},
   {n:"Limpador Perfumado Lavanda Blue",    c:"Pisos",         id:"1Hr-9cOwfUathZYJwd5DFfW5tmuhwSfHs", destaque:true},
-  {n:"Limpa-Vidros ALPHA X",               c:"Pisos",         id:"1KBA71onhuSfHT3keQW7biM2IyjXbfYTG", destaque:true},
   {n:"Detergente Neutro Concentrado",      c:"Cozinha",       id:"1LFEe1-HrtpMgi5IAtT1phCw1x-rld6-4", destaque:true},
   {n:"Amaciante Azul",                     c:"Roupas",        id:"1nWFqTmrJwwi8r1Sxrjnvgvg4IOCT4B6N", destaque:true},
   {n:"Aromatizador Pétalas de Rosas",      c:"Aromatizantes", id:"1vugmIjqG2oZwHuiZS-KndAsAcI-UUeiJ", destaque:true},
