@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produtos · Dukky Gannbas</title>
+<meta name="description" content="Linha completa de produtos de limpeza Dukky Gannbas: cozinha, roupas, pisos, aromatizantes, higiene e automotivo.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-solid-nav="1">
+
+<nav id="nav">
+  <a href="index.html" class="logo"><img src="assets/logo.svg" alt="Dukky Gannbas"></a>
+  <ul id="menu">
+    <li><a href="index.html#fabrica">A fábrica</a></li>
+    <li><a href="produtos.html" class="on">Produtos</a></li>
+    <li><a href="index.html#kits">Kits</a></li>
+    <li><a href="index.html#duvidas">Dúvidas</a></li>
+    <li><a href="index.html#contato">Contato</a></li>
+  </ul>
+  <a class="btn js-wa" href="index.html#contato">Fale conosco</a>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
+</nav>
+
+<header class="page-head">
+  <div class="crumb"><a href="index.html">Início</a> / Produtos</div>
+  <span class="eyebrow">Toda a linha</span>
+  <h2 style="font-size:clamp(2.4rem,5vw,4rem)">Produtos Dukky Gannbas</h2>
+  <p class="lead">Fabricados na nossa fábrica própria em Santana do Paraíso (MG). Para comprar ou revender, fale com a gente pelo WhatsApp.</p>
+</header>
+
+<section style="padding-top:20px">
+  <div class="filters" id="filters" style="margin-bottom:34px"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section style="padding-top:0">
+  <div class="cta rv">
+    <span class="eyebrow">Orçamento</span>
+    <h2>Gostou de algum produto?</h2>
+    <p class="lead">Peça seu orçamento para casa, comércio ou revenda.</p>
+    <div class="ctas"><a class="btn green js-wa" href="index.html#contato">Chamar no WhatsApp</a></div>
+  </div>
+</section>
+
+<footer>
+  <img src="assets/logo.svg" alt="Dukky Gannbas">
+  <span>© <span class="js-yr"></span> Dukky Gannbas · Fabricante de produtos de limpeza · Santana do Paraíso · MG</span>
+</footer>
+
+<a class="wa-float js-wa" href="index.html#contato" aria-label="WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.1-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4s-1.2 1.1-1.2 2.8 1.2 3.2 1.4 3.5 2.4 3.7 5.8 5.2c2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.3z"/></svg>
+</a>
+
+<script src="assets/dados.js"></script>
+<script src="assets/site.js"></script>
+<script>
+const grid = document.getElementById("grid");
+renderProdutos(grid, PRODUTOS);
+grid.querySelectorAll(".prod").forEach(p => p.classList.add("rv"));
+
+const cats = ["Todos", ...new Set(PRODUTOS.map(p => p.c))];
+const filters = document.getElementById("filters");
+filters.innerHTML = cats.map(c => `<button data-c="${c}">${c}</button>`).join("");
+function filtrar(c) {
+  if (!cats.includes(c)) c = "Todos";
+  filters.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === c));
+  grid.querySelectorAll(".prod").forEach(el => el.classList.toggle("hide", c !== "Todos" && el.dataset.c !== c));
+}
+filters.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; history.replaceState(null, "", "#" + b.dataset.c); filtrar(b.dataset.c); });
+filtrar(decodeURIComponent(location.hash.slice(1)));
+observeReveal();
+</script>
+</body>
+</html>
