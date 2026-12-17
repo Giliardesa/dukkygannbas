@@ -8,167 +8,180 @@
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
+<canvas id="scene" data-rotulo="assets/rotulo-lavanda-blue.jpg" aria-label="Galão Limpador Perfumado Lavanda Blue em 3D"></canvas>
+
 <nav id="nav">
   <a href="#topo" class="logo"><img src="assets/logo.svg" alt="Dukky Gannbas"></a>
   <ul id="menu">
-    <li><a href="#fabrica">A fábrica</a></li>
-    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#origem">Origem</a></li>
+    <li><a href="#colecao">Coleção</a></li>
+    <li><a href="#fabrica">Fábrica</a></li>
     <li><a href="#kits">Kits</a></li>
-    <li><a href="#duvidas">Dúvidas</a></li>
     <li><a href="#contato">Contato</a></li>
   </ul>
-  <a class="btn js-wa" href="#contato">Fale conosco</a>
+  <a class="pill js-wa" href="#contato">Fale conosco</a>
   <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
 </nav>
 
-<!-- HERO com cena 3D -->
-<header class="hero" id="topo">
-  <canvas id="scene" aria-label="Galão Limpador Perfumado Flor do Nilo em 3D"></canvas>
-  <div class="txt rv">
-    <span class="tag"><i></i>Fábrica própria desde 2018</span>
-    <h1>Limpeza que<br><span class="grad">perfuma a casa.</span></h1>
-    <p>Produtos de limpeza com qualidade de fábrica, feitos em Santana do Paraíso (MG) para a sua casa, o seu comércio e a sua revenda.</p>
-    <div class="ctas">
-      <a href="#produtos" class="btn">Ver produtos →</a>
-      <a class="btn ghost js-wa" href="#contato">Quero revender</a>
-    </div>
-  </div>
-  <span class="drag-hint">↔ Arraste para girar</span>
-  <div class="scroll-hint"><span></span>ROLE</div>
-</header>
-
-<!-- NÚMEROS -->
-<div class="stats">
-  <div class="card stat rv"><strong><span class="count" data-to="2018">2018</span></strong><small>Ano de fundação da fábrica</small></div>
-  <div class="card stat rv"><strong><span class="count" data-to="25">25</span><em>+</em></strong><small>Produtos no portfólio</small></div>
-  <div class="card stat rv"><strong><span class="count" data-to="6">6</span></strong><small>Linhas de produtos</small></div>
-  <div class="card stat rv"><strong><span class="count" data-to="100">100</span><em>%</em></strong><small>Produção própria</small></div>
-</div>
-
-<!-- FÁBRICA -->
-<section id="fabrica">
-  <div class="fabrica">
-    <div class="rv">
-      <span class="eyebrow">Nossa fábrica</span>
-      <h2>Do nosso tanque<br>para a sua casa.</h2>
-      <p class="lead">A Dukky Gannbas é uma empresa mineira fabricante de saneantes e domissanitários. Desde 2018 produzimos em fábrica própria em <strong>Santana do Paraíso, no Vale do Aço (MG)</strong>, com preços competitivos, excelência no atendimento e respeito ao meio ambiente.</p>
-      <ul class="checks">
-        <li><div><strong>Fábrica própria</strong><br><span>Produção local, com padrão de qualidade em todos os lotes.</span></div></li>
-        <li><div><strong>Fórmulas eficientes</strong><br><span>Rendimento alto e perfume que dura.</span></div></li>
-        <li><div><strong>Respeito ao meio ambiente</strong><br><span>Cuidado com a natureza do desenvolvimento à produção.</span></div></li>
-        <li><div><strong>Atendimento a revendas</strong><br><span>Condições especiais para mercados, distribuidores e revendedores.</span></div></li>
-      </ul>
-    </div>
-    <div class="fab-visual rv">
-      <div class="fab-card">
-        <div class="ph">
-          <!-- TROCAR: coloque a foto da fábrica em assets/fabrica.jpg e troque o bloco abaixo por:
-               <img src="assets/fabrica.jpg" alt="Fábrica Dukky Gannbas em Santana do Paraíso"> -->
-          <div class="fab-placeholder"><div>
-            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 58V30l14 8V30l14 8V30l14 8V10h12v48z"/><path d="M12 48h6M26 48h6M40 48h6"/></svg>
-            Foto da fábrica<br><small>Santana do Paraíso · MG</small>
-          </div></div>
-        </div>
-        <div class="card fab-badge"><strong>2018</strong><br><small style="color:var(--muted)">fabricando qualidade</small></div>
+<main>
+  <!-- 1 · HERO -->
+  <section class="chapter hero" id="topo" data-cena="topo">
+    <div class="copy">
+      <span class="kicker rv">Dukky Gannbas · Desde 2018</span>
+      <h1 class="split">Limpeza,<br>elevada.</h1>
+      <p class="rv">Produtos de limpeza com qualidade de fábrica, feitos em Santana do Paraíso (MG) para a sua casa, o seu comércio e a sua revenda.</p>
+      <div class="ctas rv">
+        <a href="#colecao" class="pill solid">Conheça a linha <span class="ar">→</span></a>
+        <a href="#contato" class="pill js-wa">Quero revender</a>
       </div>
     </div>
-  </div>
-</section>
+    <div class="scroll-hint"><i></i>ROLE</div>
+  </section>
 
-<div class="marquee"><div class="track" id="marquee"></div></div>
-
-<!-- PRODUTOS: carrossel -->
-<section id="produtos" class="alt">
-  <div class="head-row rv">
-    <div>
-      <span class="eyebrow">Destaques</span>
-      <h2>Nossos produtos</h2>
-      <p class="lead">Uma linha completa para cozinha, roupas, pisos, ambientes e carro.</p>
+  <!-- 2 · ORIGEM -->
+  <section class="chapter" id="origem" data-cena="origem">
+    <div class="copy">
+      <span class="kicker rv">Origem</span>
+      <h2 class="split">Nascido no<br>Vale do Aço.</h2>
+      <p class="rv">Desde 2018, cada produto Dukky Gannbas é formulado e envasado na nossa fábrica própria em Santana do Paraíso, Minas Gerais. Controlamos cada etapa, da fórmula ao galão.</p>
+      <div class="meta rv">
+        <div><strong>2018</strong><small>Fábrica própria</small></div>
+        <div><strong>25+</strong><small>Produtos</small></div>
+        <div><strong>100%</strong><small>Mineiro</small></div>
+      </div>
     </div>
-    <div class="car-nav">
-      <button id="prev" aria-label="Anterior">←</button>
-      <button id="next" aria-label="Próximo">→</button>
+  </section>
+
+  <!-- 3 · PUREZA / FÓRMULA -->
+  <section class="chapter" id="formula" data-cena="pureza">
+    <div class="copy">
+      <span class="kicker rv">Lavanda Blue</span>
+      <h2 class="split">Perfume que<br>permanece.</h2>
+      <p class="rv">O Limpador Perfumado Lavanda Blue age profundamente na limpeza de pisos, azulejos, pias e bancadas e deixa o ambiente com frescor de lavanda. Para perfumação prolongada, use puro.</p>
+      <div class="meta rv">
+        <div><strong>100 ml</strong><small>Em 3 L de água</small></div>
+        <div><strong>5 L</strong><small>Galão</small></div>
+      </div>
     </div>
-  </div>
-  <div class="carousel rv"><div class="car-track" id="track"></div></div>
-  <div class="car-foot rv"><a href="produtos.html" class="btn green">Conheça toda a linha →</a></div>
-</section>
+  </section>
 
-<!-- LINHAS -->
-<section id="linhas">
-  <div class="rv">
-    <span class="eyebrow">Linhas</span>
-    <h2>Uma solução para cada canto.</h2>
-  </div>
-  <div class="lines">
-    <a href="produtos.html#Cozinha" class="card line-card rv"><div class="ic">🍽️</div><h3>Cozinha</h3><p>Detergentes líquidos e em gel que tiram a gordura sem esforço.</p></a>
-    <a href="produtos.html#Roupas" class="card line-card rv"><div class="ic">👕</div><h3>Roupas</h3><p>Lava-roupas, sabão em pó e amaciante para roupas limpas e cheirosas.</p></a>
-    <a href="produtos.html#Pisos" class="card line-card rv"><div class="ic">🧽</div><h3>Pisos e superfícies</h3><p>Limpadores perfumados, multiuso, pinho, água sanitária e cloro gel.</p></a>
-    <a href="produtos.html#Aromatizantes" class="card line-card rv"><div class="ic">🌸</div><h3>Aromatizantes</h3><p>Fragrâncias marcantes para deixar a casa com cheiro de limpo.</p></a>
-    <a href="produtos.html#Higiene" class="card line-card rv"><div class="ic">🧴</div><h3>Higiene</h3><p>Álcool gel para o dia a dia da família e do comércio.</p></a>
-    <a href="produtos.html#Automotivo" class="card line-card rv"><div class="ic">🚗</div><h3>Automotivo</h3><p>Shampoo automotivo para lavar o carro com brilho e proteção.</p></a>
-  </div>
-</section>
-
-<!-- KITS -->
-<section id="kits" class="alt">
-  <div class="rv">
-    <span class="eyebrow">Kits</span>
-    <h2>Kits prontos para cada necessidade.</h2>
-    <p class="lead">Combinações dos nossos produtos para facilitar sua compra.</p>
-  </div>
-  <div class="lines">
-    <div class="card line-card rv"><div class="ic">🌿</div><h3>Kit Sítio</h3><p>Para propriedades rurais: limpeza pesada, pisos, roupas e desinfecção.</p><p style="margin-top:18px"><a class="btn ghost js-kit" data-kit="Kit Sítio" href="#contato">Pedir orçamento</a></p></div>
-    <div class="card line-card rv"><div class="ic">🏠</div><h3>Kit Residencial</h3><p>O essencial para a casa: cozinha, banheiro, roupas e aromatizantes.</p><p style="margin-top:18px"><a class="btn ghost js-kit" data-kit="Kit Residencial" href="#contato">Pedir orçamento</a></p></div>
-    <div class="card line-card rv"><div class="ic">🏢</div><h3>Kit Comercial</h3><p>Para empresas, lojas e condomínios: volumes maiores e alto rendimento.</p><p style="margin-top:18px"><a class="btn ghost js-kit" data-kit="Kit Comercial" href="#contato">Pedir orçamento</a></p></div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="duvidas">
-  <div class="rv">
-    <span class="eyebrow">Dúvidas</span>
-    <h2>Perguntas frequentes</h2>
-  </div>
-  <div class="faq">
-    <details class="card rv"><summary>Posso comprar os produtos online?</summary><p>Não. É possível fazer apenas uma pré-encomenda. A venda final depende da disponibilidade em estoque e da logística de entrega, no caso de cliente final. Se você é revendedor, fale conosco para solicitar uma cotação.</p></details>
-    <details class="card rv"><summary>Como faço para comprar os produtos?</summary><p>Entre em contato pelo WhatsApp ou por e-mail e teremos prazer em ajudar.</p></details>
-    <details class="card rv"><summary>Tenho uma distribuidora e quero vender Dukky Gannbas. Como faço?</summary><p>Fale com a nossa equipe comercial pelo WhatsApp ou pelo e-mail de vendas e retornaremos em breve.</p></details>
-    <details class="card rv"><summary>Qual o prazo de entrega para o meu negócio?</summary><p>As entregas dependem da disponibilidade de estoque. Para uma previsão exata, entre em contato e faça uma cotação.</p></details>
-  </div>
-</section>
-
-<!-- CTA -->
-<section style="padding-top:0">
-  <div class="cta rv">
-    <span class="eyebrow">Revenda</span>
-    <h2>Leve a Dukky Gannbas<br>para o seu negócio.</h2>
-    <p class="lead">Condições especiais para mercados, distribuidores e revendedores. Fale com a nossa equipe.</p>
-    <div class="ctas">
-      <a class="btn green js-wa" href="#contato">Chamar no WhatsApp</a>
-      <a class="btn ghost js-ig" href="#contato">Seguir no Instagram</a>
+  <!-- 4 · COLEÇÃO -->
+  <section class="solid tint section center" id="colecao">
+    <span class="kicker rv">Coleção</span>
+    <h2 class="split">Coleção<br>Dukky Gannbas</h2>
+    <p class="lead rv">Uma linha completa para cozinha, roupas, pisos, ambientes e carro.</p>
+    <div class="collection rv">
+      <div class="col-track" id="colTrack"></div>
+      <div class="col-nav">
+        <button id="prev" aria-label="Anterior">←</button>
+        <a href="produtos.html" class="pill solid">Conheça toda a linha <span class="ar">→</span></a>
+        <button id="next" aria-label="Próximo">→</button>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- CONTATO -->
-<section id="contato" class="alt">
-  <div class="rv">
-    <span class="eyebrow">Contato</span>
-    <h2>Vamos conversar?</h2>
-  </div>
-  <div class="contact">
-    <div class="card rv"><h3>WhatsApp</h3><p class="js-wa-text">—</p></div>
-    <div class="card rv"><h3>Instagram</h3><p><a class="js-ig js-ig-text" href="#">—</a></p></div>
-    <div class="card rv"><h3>Orçamentos</h3><p class="js-mail">—</p></div>
-    <div class="card rv"><h3>Matriz e fábrica</h3><p class="js-addr">—</p></div>
-  </div>
-</section>
+  <div class="marquee"><div class="track" id="marquee"></div></div>
+
+  <!-- 5 · FÁBRICA -->
+  <section class="solid section" id="fabrica">
+    <div class="factory">
+      <div class="ph rv">
+        <!-- TROCAR: coloque a foto da fábrica em assets/fabrica.jpg e troque o bloco abaixo por:
+             <img src="assets/fabrica.jpg" alt="Fábrica Dukky Gannbas em Santana do Paraíso"> -->
+        <div class="ph-empty"><div>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 58V30l14 8V30l14 8V30l14 8V10h12v48z"/><path d="M12 48h6M26 48h6M40 48h6"/></svg>
+          Foto da fábrica · Santana do Paraíso
+        </div></div>
+      </div>
+      <div>
+        <span class="kicker rv">A fábrica</span>
+        <h2 class="split">Do nosso tanque<br>para a sua casa.</h2>
+        <p class="lead rv">A Dukky Gannbas é uma empresa mineira fabricante de saneantes e domissanitários, com preços competitivos, excelência no atendimento e respeito ao meio ambiente.</p>
+        <ul class="checks rv">
+          <li><strong>Fábrica própria desde 2018</strong> em Santana do Paraíso, no Vale do Aço.</li>
+          <li><strong>Fórmulas eficientes</strong>, com alto rendimento e perfume que dura.</li>
+          <li><strong>Respeito ao meio ambiente</strong> do desenvolvimento à produção.</li>
+          <li><strong>Atendimento a revendas</strong>: mercados, distribuidores e revendedores.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · EXPERIÊNCIA (espelho d'água) -->
+  <section class="chapter" id="experiencia" data-cena="experiencia">
+    <div class="copy">
+      <span class="kicker rv">Experiência</span>
+      <h2 class="split">Cheiro de<br>casa limpa.</h2>
+      <p class="rv">Do piso da cozinha à roupa no varal, a Dukky Gannbas está presente em cada etapa da limpeza, com produtos pensados para render mais e perfumar por mais tempo.</p>
+      <div class="ctas rv"><a href="#linhas" class="pill">Ver as linhas <span class="ar">→</span></a></div>
+    </div>
+  </section>
+
+  <!-- 7 · LINHAS -->
+  <section class="solid section" id="linhas">
+    <span class="kicker rv">Linhas</span>
+    <h2 class="split">Uma solução<br>para cada canto.</h2>
+    <div class="cards">
+      <a href="produtos.html#Cozinha" class="rv"><span class="n">01</span><h3>Cozinha</h3><p>Detergentes líquidos e em gel que tiram a gordura sem esforço.</p></a>
+      <a href="produtos.html#Roupas" class="rv"><span class="n">02</span><h3>Roupas</h3><p>Lava-roupas, sabão em pó e amaciante para roupas limpas e cheirosas.</p></a>
+      <a href="produtos.html#Pisos" class="rv"><span class="n">03</span><h3>Pisos</h3><p>Limpadores perfumados, multiuso, pinho, água sanitária e cloro gel.</p></a>
+      <a href="produtos.html#Aromatizantes" class="rv"><span class="n">04</span><h3>Aromatizantes</h3><p>Fragrâncias marcantes para deixar a casa com cheiro de limpo.</p></a>
+      <a href="produtos.html#Higiene" class="rv"><span class="n">05</span><h3>Higiene</h3><p>Álcool gel para o dia a dia da família e do comércio.</p></a>
+      <a href="produtos.html#Automotivo" class="rv"><span class="n">06</span><h3>Automotivo</h3><p>Shampoo automotivo para lavar o carro com brilho e proteção.</p></a>
+    </div>
+  </section>
+
+  <!-- 8 · KITS -->
+  <section class="solid tint section" id="kits">
+    <span class="kicker rv">Kits</span>
+    <h2 class="split">Kits prontos para<br>cada necessidade.</h2>
+    <div class="cards">
+      <div class="rv"><span class="n">SÍTIO</span><h3>Kit Sítio</h3><p>Para propriedades rurais: limpeza pesada, pisos, roupas e desinfecção.</p><a class="pill js-kit" data-kit="Kit Sítio" href="#contato">Pedir orçamento <span class="ar">→</span></a></div>
+      <div class="rv"><span class="n">CASA</span><h3>Kit Residencial</h3><p>O essencial para a casa: cozinha, banheiro, roupas e aromatizantes.</p><a class="pill js-kit" data-kit="Kit Residencial" href="#contato">Pedir orçamento <span class="ar">→</span></a></div>
+      <div class="rv"><span class="n">EMPRESA</span><h3>Kit Comercial</h3><p>Para empresas, lojas e condomínios: volumes maiores e alto rendimento.</p><a class="pill js-kit" data-kit="Kit Comercial" href="#contato">Pedir orçamento <span class="ar">→</span></a></div>
+    </div>
+  </section>
+
+  <!-- 9 · CTA -->
+  <section class="cta solid">
+    <span class="kicker rv">Revenda</span>
+    <h2 class="split">Leve Dukky Gannbas<br>ao seu negócio.</h2>
+    <p class="lead rv" style="margin:20px auto 0">Condições especiais para mercados, distribuidores e revendedores.</p>
+    <div class="ctas rv">
+      <a class="pill green js-wa" href="#contato">Chamar no WhatsApp <span class="ar">→</span></a>
+      <a class="pill js-ig" href="#contato">Instagram</a>
+    </div>
+  </section>
+
+  <!-- 10 · DÚVIDAS -->
+  <section class="solid section center" id="duvidas">
+    <span class="kicker rv">Dúvidas</span>
+    <h2 class="split">Perguntas<br>frequentes</h2>
+    <div class="faq" style="text-align:left">
+      <details class="rv"><summary>Posso comprar os produtos online?</summary><p>Não. É possível fazer apenas uma pré-encomenda. A venda final depende da disponibilidade em estoque e da logística de entrega, no caso de cliente final. Se você é revendedor, fale conosco para solicitar uma cotação.</p></details>
+      <details class="rv"><summary>Como faço para comprar os produtos?</summary><p>Entre em contato pelo WhatsApp ou por e-mail e teremos prazer em ajudar.</p></details>
+      <details class="rv"><summary>Tenho uma distribuidora. Como vendo Dukky Gannbas?</summary><p>Fale com a nossa equipe comercial pelo WhatsApp ou pelo e-mail de vendas e retornaremos em breve.</p></details>
+      <details class="rv"><summary>Qual o prazo de entrega?</summary><p>As entregas dependem da disponibilidade de estoque. Para uma previsão exata, entre em contato e faça uma cotação.</p></details>
+    </div>
+  </section>
+
+  <!-- 11 · CONTATO -->
+  <section class="solid tint section center" id="contato">
+    <span class="kicker rv">Contato</span>
+    <h2 class="split">Vamos<br>conversar?</h2>
+    <div class="contact">
+      <div class="rv"><h3>WhatsApp</h3><p class="js-wa-text">—</p></div>
+      <div class="rv"><h3>Instagram</h3><p><a class="js-ig js-ig-text" href="#">—</a></p></div>
+      <div class="rv"><h3>Orçamentos</h3><p class="js-mail">—</p></div>
+      <div class="rv"><h3>Matriz e fábrica</h3><p class="js-addr">—</p></div>
+    </div>
+  </section>
+</main>
 
 <footer>
   <img src="assets/logo.svg" alt="Dukky Gannbas">
@@ -182,24 +195,28 @@
 <script src="assets/dados.js"></script>
 <script src="assets/site.js"></script>
 <script>
-// carrossel de destaques
-const track = document.getElementById("track");
-renderProdutos(track, PRODUTOS.filter(p => p.destaque));
-const step = () => track.querySelector(".prod").offsetWidth + 22;
+// coleção: vitrine com arraste, setas e rolagem automática
+const track = document.getElementById("colTrack");
+renderColecao(track, PRODUTOS.filter(p => p.destaque));
+const step = () => track.querySelector(".col-item").offsetWidth + 34;
 const go = dir => {
   const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
-  if (dir > 0 && end) track.scrollTo({ left: 0 }); else track.scrollBy({ left: dir * step() });
+  if (dir > 0 && end) track.scrollTo({ left: 0, behavior: "smooth" }); else track.scrollBy({ left: dir * step(), behavior: "smooth" });
 };
 document.getElementById("prev").onclick = () => go(-1);
 document.getElementById("next").onclick = () => go(1);
-let auto = setInterval(() => go(1), 3500);
-track.addEventListener("pointerenter", () => clearInterval(auto));
-track.addEventListener("pointerleave", () => auto = setInterval(() => go(1), 3500));
-track.addEventListener("touchstart", () => clearInterval(auto), { passive: true });
+let auto = setInterval(() => go(1), 4000);
+const stop = () => { clearInterval(auto); auto = null; };
+let down = false, sx = 0, sl = 0;
+track.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; sx = e.clientX; sl = track.scrollLeft; track.classList.add("drag"); stop(); });
+addEventListener("pointermove", e => { if (down) track.scrollLeft = sl - (e.clientX - sx); });
+addEventListener("pointerup", () => { if (down) { down = false; track.classList.remove("drag"); } });
+track.addEventListener("touchstart", stop, { passive: true });
+track.addEventListener("mouseenter", stop);
 
-// faixa animada
-const words = ["Fábrica própria", "Desde 2018", "Santana do Paraíso", "Qualidade", "Perfume que dura", "Rendimento"];
-document.getElementById("marquee").innerHTML = [...words, ...words, ...words, ...words].map(w => `<span>${w}</span><span>✿</span>`).join("");
+// faixa
+const words = ["Fábrica própria", "Desde 2018", "Santana do Paraíso", "Qualidade mineira", "Perfume que dura", "Alto rendimento"];
+document.getElementById("marquee").innerHTML = [...words, ...words, ...words].map(w => `<span>${w}</span><span>✿</span>`).join("");
 
 observeReveal();
 </script>
@@ -208,6 +225,6 @@ observeReveal();
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
             "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
-<script type="module" src="assets/galao3d.js"></script>
+<script type="module" src="assets/cena3d.js"></script>
 </body>
 </html>
