@@ -1,6 +1,6 @@
 :root{
   --bg:#f5f6fb; --paper:#ffffff; --ink:#1c2130; --muted:#5f6678; --soft:#8a90a2;
-  --lav:#5b55c9; --lav2:#7d74e0; --blue:#3c9be0; --green:#8fbf3f; --green2:#6e9f26;
+  --lav:#7651b0; --lav2:#a98fcb; --blue:#3c9be0; --green:#8fbf3f; --green2:#6e9f26;
   --line:rgba(28,33,48,.1); --radius:20px; --shadow:0 30px 60px -35px rgba(40,40,110,.35);
   --serif:"Cormorant Garamond","Cormorant",Georgia,serif; --sans:Inter,system-ui,sans-serif;
 }
@@ -128,7 +128,7 @@ nav ul a:hover:after,nav ul a.on:after{right:0}
 .contact a:hover{color:var(--lav)}
 
 /* CTA */
-.cta{padding:130px 5vw;text-align:center;position:relative;overflow:hidden;background:radial-gradient(900px 500px at 50% 110%,#e7e4ff,transparent 70%),#fff}
+.cta{padding:130px 5vw;text-align:center;position:relative;overflow:hidden;background:radial-gradient(900px 500px at 50% 110%,#ece3f8,transparent 70%),#fff}
 .cta h2{font-size:clamp(2.8rem,6vw,5.4rem)}
 .cta .ctas{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap}
 .cta:before{content:"";position:absolute;width:520px;height:520px;left:50%;bottom:-260px;transform:translateX(-50%);background:url(logo-flor.svg) center/contain no-repeat;opacity:.08}
@@ -141,7 +141,7 @@ footer img{height:38px}
 .wa-float svg{width:30px;fill:#fff}
 
 /* página produtos.html */
-.page-head{padding:170px 5vw 50px;background:radial-gradient(900px 500px at 90% 0%,#ebe9ff,transparent 60%),radial-gradient(600px 400px at 0% 100%,#eef6e2,transparent 60%),#fff}
+.page-head{padding:170px 5vw 50px;background:radial-gradient(900px 500px at 90% 0%,#efe7f9,transparent 60%),radial-gradient(600px 400px at 0% 100%,#eef6e2,transparent 60%),#fff}
 .page-head h1{font-size:clamp(3rem,6.4vw,5.8rem)}
 .crumb{color:var(--soft);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px}
 .crumb a{color:var(--lav)}

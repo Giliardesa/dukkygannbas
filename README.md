@@ -9,7 +9,7 @@ Site institucional da Dukky Gannbas, fabricante de produtos de limpeza em Santan
 - `assets/style.css`: visual do site.
 - `assets/site.js`: código comum às páginas.
 - `assets/cena3d.js`: cena 3D guiada pela rolagem (Three.js via CDN): galão, fitas de líquido, gotas, pétalas caindo e espelho d'água.
-- `assets/rotulo-lavanda-blue.jpg`: rótulo do galão 3D (**provisório**, trocar pelo rótulo oficial).
+- `assets/rotulo-lavanda-blue.jpg`: rótulo do galão 3D (oficial, gerado do PDF).
 - `assets/rotulo-flor-do-nilo.jpg`: rótulo oficial do Flor do Nilo (gerado do PDF).
 - `assets/logo.svg`, `assets/logo-flor.svg`, `assets/favicon.png`: logo da marca.
 

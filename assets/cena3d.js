@@ -53,7 +53,7 @@ handleGeo.translate(0, 0, -0.55);
 galao.add(new THREE.Mesh(handleGeo, plastic));
 
 // líquido azul-lavanda dentro do galão (visto através do plástico translúcido)
-const liquidMat = new THREE.MeshPhysicalMaterial({ color: 0x5b63d9, roughness: 0.12, metalness: 0, clearcoat: 1, sheen: 0.3, sheenColor: new THREE.Color(0xb9b4ff) });
+const liquidMat = new THREE.MeshPhysicalMaterial({ color: 0x8a66c6, roughness: 0.12, metalness: 0, clearcoat: 1, sheen: 0.3, sheenColor: new THREE.Color(0xd9c8ff) });
 const fillH = H * 0.78;
 const liquid = new THREE.Mesh(new RoundedBoxGeometry(W - 0.2, fillH, D - 0.2, 6, 0.24), liquidMat);
 liquid.position.y = -H / 2 + 0.1 + fillH / 2; galao.add(liquid);
@@ -78,7 +78,7 @@ const labelMat = new THREE.MeshPhysicalMaterial({ map: labelTex, roughness: 0.35
 const label = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH), labelMat);
 label.position.set(0, -0.12, D / 2 + 0.006); galao.add(label);
 // verso do rótulo (parte de trás)
-const labelBack = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH * 0.6), new THREE.MeshPhysicalMaterial({ color: 0x6d68dc, roughness: 0.4, clearcoat: 0.5 }));
+const labelBack = new THREE.Mesh(new THREE.PlaneGeometry(LW, LH * 0.6), new THREE.MeshPhysicalMaterial({ color: 0xa98fcb, roughness: 0.4, clearcoat: 0.5 }));
 labelBack.position.set(0, -0.4, -D / 2 - 0.006); labelBack.rotation.y = Math.PI; galao.add(labelBack);
 
 galao.position.y = -0.25;
@@ -110,8 +110,8 @@ function ribbonGeometry({ turns = 1.6, r0 = 2.2, r1 = 2.6, y0 = -2.2, y1 = 2.4, 
   g.userData.total = idx.length;
   return g;
 }
-const ribbonMatA = new THREE.MeshPhysicalMaterial({ color: 0xc9c6ff, roughness: 0.04, transmission: 1, thickness: 0.6, ior: 1.33,
-  attenuationColor: new THREE.Color(0x9b95f0), attenuationDistance: 2.2, iridescence: 0.5, side: THREE.DoubleSide, specularIntensity: 1 });
+const ribbonMatA = new THREE.MeshPhysicalMaterial({ color: 0xdcd0f5, roughness: 0.04, transmission: 1, thickness: 0.6, ior: 1.33,
+  attenuationColor: new THREE.Color(0xa88ad8), attenuationDistance: 2.2, iridescence: 0.5, side: THREE.DoubleSide, specularIntensity: 1 });
 const ribbonMatB = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transmission: 1, thickness: 0.4, ior: 1.33,
   attenuationColor: new THREE.Color(0xbfe0ff), attenuationDistance: 1.5, side: THREE.DoubleSide, specularIntensity: 1 });
 const ribbons = new THREE.Group();
