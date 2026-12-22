@@ -1,0 +1,104 @@
+<?php
+require __DIR__ . '/lib.php';
+header('Cache-Control: no-store');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'");
+$erro = null;
+$tela = 'erro';
+try {
+    preparar_pasta();
+    abrir_sessao();
+    $tela = conectado() ? 'painel' : (pode_ativar() ? 'ativar' : 'entrar');
+    if ($tela === 'ativar' && senha_atual() && !isset($_GET['ativar'])) $tela = 'entrar';
+    $dados = $tela === 'painel' ? para_saida(ler_json('site.json', VAZIO)) : null;
+} catch (Erro $e) {
+    $erro = $e->getMessage();
+    $tela = 'erro';
+}
+$cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' => $dados ?? null];
+?>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel de fotos · Dukky Gannbas</title>
+<link rel="icon" href="../assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="painel.css?v=1">
+</head>
+<body data-tela="<?= $tela ?>">
+<script type="application/json" id="cfg"><?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<header class="topo"><div class="larg">
+  <img src="../assets/logo.svg" alt="Dukky Gannbas" width="140" height="40">
+  <strong>Painel de fotos</strong>
+<?php if ($tela === 'painel'): ?>
+  <a class="bt" href="../" target="_blank" rel="noopener">Ver o site</a>
+  <button class="bt" id="sair" type="button">Sair</button>
+<?php endif ?>
+</div></header>
+
+<?php if ($tela === 'erro'): ?>
+<main class="caixa"><h1>O painel não abriu</h1><p><?= htmlspecialchars((string) $erro) ?></p></main>
+<?php elseif ($tela !== 'painel'): ?>
+<main class="caixa">
+  <form id="acesso" data-acao="<?= $tela ?>">
+<?php if ($tela === 'ativar'): ?>
+    <h1>Criar a sua senha</h1>
+    <p>Digite o código de ativação que você recebeu e escolha uma senha para o painel.</p>
+    <label>Código de ativação<input name="codigo" required autocomplete="off" autocapitalize="characters"></label>
+    <label>Nova senha (mínimo de 10 caracteres)<input name="senha" type="password" required minlength="10" maxlength="72" autocomplete="new-password"></label>
+    <label>Repita a senha<input name="repete" type="password" required autocomplete="new-password"></label>
+    <button class="bt cheio">Criar senha e entrar</button>
+<?php else: ?>
+    <h1>Entrar no painel</h1>
+    <label>Senha<input name="senha" type="password" required autocomplete="current-password" autofocus></label>
+    <button class="bt cheio">Entrar</button>
+<?php endif ?>
+    <p class="aviso" role="alert" hidden></p>
+  </form>
+</main>
+<?php else: ?>
+<main class="larg">
+  <section>
+    <h1>Fotos das seções</h1>
+    <p>Toque em “Trocar foto” para escolher outra. A mudança aparece no site assim que você salvar.</p>
+    <div class="grade grandes" id="secoes"></div>
+  </section>
+  <section>
+    <div class="linha"><h2>Produtos</h2><button class="bt cheio" id="novo" type="button">+ Adicionar produto</button></div>
+    <label class="busca">Procurar produto<input id="busca" type="search" placeholder="Ex.: eucalipto"></label>
+    <div class="grade" id="produtos"></div>
+  </section>
+</main>
+
+<dialog id="janela">
+  <form id="editor">
+    <h2 id="jTitulo"></h2>
+    <p id="jDica"></p>
+    <div id="jFoto">
+      <label class="bt escolher"><span>Escolher foto</span><input id="arquivo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <div class="previa" id="previa" hidden></div>
+      <div id="fundo" hidden>
+        <label class="marca"><input id="tirarFundo" type="checkbox"> Tirar o fundo liso da foto</label>
+        <label id="forcaL">Intensidade<input id="forca" type="range" min="10" max="90" value="36"></label>
+      </div>
+    </div>
+    <div id="jCampos">
+      <label>Nome do produto<input name="nome" maxlength="80"></label>
+      <label>Categoria<input name="categoria" maxlength="40" list="cats"><datalist id="cats"></datalist></label>
+      <label>Conteúdo<input name="volume" maxlength="40" placeholder="Ex.: 2 litros"></label>
+      <label>Descrição<textarea name="descricao" maxlength="400" rows="3"></textarea></label>
+    </div>
+    <p class="aviso" role="alert" id="jErro" hidden></p>
+    <div class="linha fim"><button class="bt" type="button" id="cancelar">Cancelar</button><button class="bt cheio" id="salvar">Salvar no site</button></div>
+  </form>
+</dialog>
+<div id="recado" role="status" hidden></div>
+<script src="../assets/produtos.js?v=2"></script>
+<?php endif ?>
+<?php if ($tela !== 'erro'): ?><script src="painel.js?v=1"></script><?php endif ?>
+</body>
+</html>

@@ -1,0 +1,242 @@
+(() => {
+const $ = (s) => document.querySelector(s);
+const cfg = JSON.parse($('#cfg').textContent);
+
+async function enviar(acao, campos = {}) {
+  const f = new FormData();
+  f.set('acao', acao);
+  for (const [k, v] of Object.entries(campos)) if (v instanceof Blob) f.set(k, v, 'foto'); else f.set(k, v);
+  let r, d;
+  try {
+    r = await fetch('api.php', { method: 'POST', body: f, headers: { 'X-Token': cfg.token } });
+    d = await r.json();
+  } catch { throw new Error('Sem resposta do site. Verifique a internet e tente de novo.'); }
+  if (d.sair) { location.reload(); }
+  if (!r.ok) throw new Error(d.erro || 'Algo deu errado. Tente de novo.');
+  return d;
+}
+const mostrarErro = (el, msg) => { el.textContent = msg || ''; el.hidden = !msg; };
+
+/* -------- entrada -------- */
+const acesso = $('#acesso');
+if (acesso) {
+  const c = acesso.elements;
+  const doLink = new URLSearchParams(location.hash.slice(1)).get('codigo');
+  if (c.codigo && doLink) { c.codigo.value = doLink; history.replaceState(null, '', location.pathname + location.search); }
+  acesso.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const av = acesso.querySelector('.aviso'), b = acesso.querySelector('.bt');
+    if (c.repete && c.repete.value !== c.senha.value) return mostrarErro(av, 'As duas senhas não são iguais.');
+    b.disabled = true; mostrarErro(av);
+    try {
+      await enviar(acesso.dataset.acao, { senha: c.senha.value, codigo: c.codigo?.value || '' });
+      location.replace(location.pathname);
+    } catch (x) { mostrarErro(av, x.message); b.disabled = false; }
+  });
+  return;
+}
+
+/* -------- lista -------- */
+let D = cfg.dados;
+const BASE = window.DUKKY_PRODUTOS;
+const IMG = '../assets/img/';
+const url = (f) => 'foto.php?f=' + f;
+// lado: maior lado da foto pronta. recorte: fica sobre o fundo do site. exige: só funciona sem fundo.
+const SECOES = [
+  { local: 'inicio', n: 'Início (computador)', o: 'grupo.webp', lado: 3000, recorte: true, exige: true, dica: 'Foto de todos os produtos juntos, deitada e sem fundo (PNG transparente).' },
+  { local: 'inicio-celular', n: 'Início (celular)', o: 'grupo-m.webp', lado: 2400, recorte: true, exige: true, dica: 'Foto de todos os produtos juntos, em pé e sem fundo (PNG transparente).' },
+  { local: 'qualidade', n: 'Qualidade', o: 'eucalipto-cena.jpg', lado: 1600, dica: 'Foto ao lado das três frases. Fotos quadradas ou em pé ficam melhores.' },
+  { local: 'fabrica', n: 'A fábrica', o: 'fabrica.jpg', lado: 1600, dica: 'Foto da seção Sobre a fábrica. Fotos deitadas ficam melhores.' },
+];
+const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
+const botao = (txt, cls, onclick) => el('button', { type: 'button', className: 'bt leve ' + cls, textContent: txt, onclick });
+
+let tempo;
+function recado(txt) { const r = $('#recado'); r.textContent = txt; r.hidden = false; clearTimeout(tempo); tempo = setTimeout(() => (r.hidden = true), 5000); }
+async function direto(pergunta, acao, campos, ok) {
+  if (!confirm(pergunta)) return;
+  try { D = (await enviar(acao, campos)).dados; listar(); recado(ok); } catch (x) { recado(x.message); }
+}
+
+function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
+  const acoes = el('div', { className: 'acoes' }, botao('Trocar foto', '', () => abrir({ titulo: 'Trocar foto: ' + nome, acao: 'trocar', campos: alvo, ok: 'Foto trocada no site.', ...cfgFoto })));
+  if (trocada) acoes.append(botao('Voltar à foto original', '', () => direto('Voltar à foto original de ' + nome + '?', 'original', alvo, 'Foto original de volta no site.')));
+  const c = el('article', { className: 'item' }, el('div', { className: 'foto' }, el('img', { src: foto, alt: '', loading: 'lazy' })), el('h3', { textContent: nome }), el('small', { textContent: sub }));
+  if (trocada) c.append(el('span', { className: 'selo', textContent: 'Foto trocada' }));
+  if (produto) {
+    const ex = D.extras[produto.id] || [];
+    if (ex.length) c.append(el('div', { className: 'mini' }, ...ex.map((f) => {
+      const b = el('button', { type: 'button', textContent: '×', onclick: () => direto('Tirar esta foto de ' + nome + '?', 'tirar-extra', { id: produto.id, foto: f }, 'Foto retirada do site.') });
+      b.setAttribute('aria-label', 'Tirar foto');
+      return el('div', {}, el('img', { src: url(f), alt: '' }), b);
+    })));
+    acoes.append(botao('Adicionar mais uma foto', '', () => abrir({ titulo: 'Mais uma foto: ' + nome, acao: 'extra', campos: alvo, ok: 'Foto adicionada ao produto.', ...cfgFoto, dica: 'Ela aparece quando a pessoa abre os detalhes do produto.' })));
+    if (produto.novo) acoes.append(
+      botao('Editar texto', '', () => abrir({ titulo: 'Editar produto', acao: 'produto', campos: alvo, produto: produto.novo, semFoto: true, ok: 'Produto atualizado no site.' })),
+      botao('Excluir produto', 'perigo', () => direto('Excluir ' + nome + ' do site?', 'excluir', alvo, 'Produto excluído do site.')));
+  }
+  c.append(acoes);
+  return c;
+}
+const FOTO_PRODUTO = { lado: 1400, recorte: true, dica: 'O ideal é o produto inteiro, de frente, em um fundo branco ou liso.' };
+
+function listar() {
+  $('#secoes').replaceChildren(...SECOES.map((s) => cartao(s.n, s.dica, D.fotos[s.local] ? url(D.fotos[s.local]) : IMG + s.o, !!D.fotos[s.local], { local: s.local }, s)));
+  const q = tirarAcento($('#busca').value);
+  const itens = [
+    ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
+    ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + p.f + '.webp' }; }),
+  ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q));
+  $('#produtos').replaceChildren(...itens.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p)));
+  if (!itens.length) $('#produtos').append(el('p', { textContent: 'Nenhum produto encontrado.' }));
+  $('#cats').replaceChildren(...[...new Set([...BASE, ...D.novos].map((p) => p.c))].map((c) => el('option', { value: c })));
+}
+const tirarAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/* -------- preparo da foto -------- */
+let T = null, orig = null, pronta = null;
+
+async function carregar(arq) {
+  const im = new Image();
+  im.src = URL.createObjectURL(arq);
+  try { await im.decode(); } catch { throw new Error('Não consegui abrir esta foto. Use JPG, PNG ou WebP.'); } finally { URL.revokeObjectURL(im.src); }
+  const k = Math.min(1, T.lado / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = el('canvas', { width: Math.max(1, Math.round(im.naturalWidth * k)), height: Math.max(1, Math.round(im.naturalHeight * k)) });
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(im, 0, 0, c.width, c.height);
+  return c;
+}
+function transparente(c) {
+  const a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let n = 0;
+  for (let i = 3; i < a.length; i += 4) if (a[i] < 20) n++;
+  return n > a.length / 4 * .02;
+}
+/** Cor média da borda e quanto ela varia: borda uniforme = fundo liso. */
+function borda(c) {
+  const { width: w, height: h } = c, a = c.getContext('2d').getImageData(0, 0, w, h).data, px = [];
+  const st = Math.max(1, Math.round((w + h) / 400));
+  for (let i = 0; i < w; i += st) px.push(i, (h - 1) * w + i);
+  for (let i = 0; i < h; i += st) px.push(i * w, i * w + w - 1);
+  const m = [0, 1, 2].map((k) => { const v = px.map((p) => a[p * 4 + k]).sort((p, q) => p - q); return v[v.length >> 1]; });
+  const longe = px.filter((p) => Math.hypot(a[p * 4] - m[0], a[p * 4 + 1] - m[1], a[p * 4 + 2] - m[2]) > 36).length / px.length;
+  return { cor: m, lisa: longe < .2 };
+}
+/** Apaga, a partir da borda, tudo que tem a cor do fundo. O interior do produto não é tocado. */
+function semFundo(c, forca) {
+  const { width: w, height: h } = c;
+  const s = el('canvas', { width: w, height: h }), x = s.getContext('2d');
+  x.drawImage(c, 0, 0);
+  const im = x.getImageData(0, 0, w, h), a = im.data, m = borda(c).cor;
+  const fora = new Uint8Array(w * h), fila = new Int32Array(w * h);
+  let ini = 0, fim = 0;
+  const ver = (p) => {
+    if (fora[p]) return;
+    const i = p * 4;
+    if (Math.hypot(a[i] - m[0], a[i + 1] - m[1], a[i + 2] - m[2]) < forca) { fora[p] = 1; fila[fim++] = p; }
+  };
+  for (let i = 0; i < w; i++) { ver(i); ver((h - 1) * w + i); }
+  for (let i = 0; i < h; i++) { ver(i * w); ver(i * w + w - 1); }
+  while (ini < fim) {
+    const p = fila[ini++], px = p % w;
+    if (px) ver(p - 1);
+    if (px < w - 1) ver(p + 1);
+    if (p >= w) ver(p - w);
+    if (p < w * (h - 1)) ver(p + w);
+  }
+  for (let p = 0; p < w * h; p++) {
+    if (fora[p]) { a[p * 4 + 3] = 0; continue; }
+    const px = p % w;
+    const v = (px && fora[p - 1]) + (px < w - 1 && fora[p + 1]) + (p >= w && fora[p - w]) + (p < w * (h - 1) && fora[p + w]);
+    if (v) a[p * 4 + 3] = Math.round(a[p * 4 + 3] * (1 - v * .22));
+  }
+  x.putImageData(im, 0, 0);
+  return s;
+}
+/** Corta as sobras transparentes para o produto encostar na base do quadro. */
+function aparar(c) {
+  const { width: w, height: h } = c, a = c.getContext('2d').getImageData(0, 0, w, h).data;
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const s = el('canvas', { width: x1 - x0 + 1, height: y1 - y0 + 1 });
+  s.getContext('2d').drawImage(c, -x0, -y0);
+  return s;
+}
+async function arquivoFinal(c) {
+  const temFundo = !transparente(c), max = Math.min(cfg.limite, 6e6);
+  for (let k = 1; k > .2; k *= .8) {
+    const s = k === 1 ? c : el('canvas', { width: Math.round(c.width * k), height: Math.round(c.height * k) });
+    if (k < 1) s.getContext('2d').drawImage(c, 0, 0, s.width, s.height);
+    let b = await new Promise((r) => s.toBlob(r, 'image/webp', .88));
+    // O Safari não grava WebP e devolve PNG; sem transparência, o JPG fica bem menor.
+    if (b?.type !== 'image/webp' && temFundo) b = await new Promise((r) => s.toBlob(r, 'image/jpeg', .88));
+    if (b && b.size <= max) return b;
+  }
+  throw new Error('A foto é grande demais.');
+}
+function previa() {
+  if (!orig) return;
+  const tirar = $('#tirarFundo').checked;
+  $('#forcaL').hidden = !tirar;
+  let c = tirar ? semFundo(orig, +$('#forca').value) : orig;
+  if (T.recorte && transparente(c)) c = aparar(c);
+  pronta = c;
+  $('#previa').hidden = !c;
+  if (c) $('#previa').replaceChildren(c === orig ? copia(c) : c);
+  mostrarErro($('#jErro'), !c ? 'A foto sumiu inteira. Diminua a intensidade.' : T.exige && !transparente(c) ? 'Esta foto precisa estar sem fundo, porque fica sobre a água.' : '');
+  $('#salvar').disabled = !c || (T.exige && !transparente(c));
+}
+const copia = (c) => { const s = el('canvas', { width: c.width, height: c.height }); s.getContext('2d').drawImage(c, 0, 0); return s; };
+
+/* -------- janela -------- */
+const jan = $('#janela'), ed = $('#editor');
+function abrir(t) {
+  T = t; orig = pronta = null;
+  ed.reset();
+  $('#jTitulo').textContent = t.titulo;
+  $('#jDica').textContent = t.dica || '';
+  $('#jFoto').hidden = !!t.semFoto;
+  $('#previa').hidden = $('#fundo').hidden = true;
+  $('#jCampos').hidden = t.acao !== 'produto';
+  for (const n of ['nome', 'categoria', 'volume']) ed.elements[n].required = t.acao === 'produto';
+  if (t.produto) for (const [n, k] of [['nome', 'n'], ['categoria', 'c'], ['volume', 'v'], ['descricao', 'd']]) ed.elements[n].value = t.produto[k];
+  $('.escolher span').textContent = 'Escolher foto';
+  $('#salvar').disabled = !t.semFoto;
+  mostrarErro($('#jErro'));
+  jan.showModal();
+}
+$('#arquivo').addEventListener('change', async (e) => {
+  const arq = e.target.files[0];
+  if (!arq) return;
+  $('#salvar').disabled = true;
+  try {
+    orig = await carregar(arq);
+    const cheia = !transparente(orig);
+    $('#fundo').hidden = !T.recorte || !cheia;
+    $('#tirarFundo').checked = T.recorte && cheia && borda(orig).lisa;
+    $('.escolher span').textContent = 'Escolher outra foto';
+    previa();
+  } catch (x) { orig = pronta = null; $('#previa').hidden = $('#fundo').hidden = true; mostrarErro($('#jErro'), x.message); }
+});
+$('#tirarFundo').addEventListener('change', previa);
+$('#forca').addEventListener('change', previa);
+$('#cancelar').onclick = () => jan.close();
+ed.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const b = $('#salvar'), alvo = T;
+  b.disabled = true; b.textContent = 'Enviando…'; mostrarErro($('#jErro'));
+  try {
+    const campos = { ...alvo.campos };
+    if (!alvo.semFoto) campos.foto = await arquivoFinal(pronta);
+    if (alvo.acao === 'produto') for (const n of ['nome', 'categoria', 'volume', 'descricao']) campos[n] = ed.elements[n].value;
+    D = (await enviar(alvo.acao, campos)).dados;
+    listar(); jan.close(); recado(alvo.ok);
+  } catch (x) { mostrarErro($('#jErro'), x.message); } finally { b.disabled = false; b.textContent = 'Salvar no site'; }
+});
+$('#novo').onclick = () => abrir({ titulo: 'Adicionar produto', acao: 'produto', campos: {}, ok: 'Produto adicionado ao site.', ...FOTO_PRODUTO });
+$('#busca').addEventListener('input', listar);
+$('#sair').onclick = async () => { try { await enviar('sair'); } finally { location.reload(); } };
+listar();
+})();

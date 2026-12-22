@@ -1,0 +1,3 @@
+<FilesMatch "^(lib|codigo)\.php$">
+  Require all denied
+</FilesMatch>
