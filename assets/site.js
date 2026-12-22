@@ -13,9 +13,12 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const painel = await fetch('painel/dados.php', { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const fotos = painel.fotos || {}, extras = painel.extras || {};
 const enviada = (f) => 'painel/foto.php?f=' + encodeURIComponent(f);
-const foto = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + f + '.webp');
+const V = '?v=4';
+/* catálogo: foto com fundo; kits e início: produto recortado, sem fundo */
+const foto = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + 'cat/' + f + '.webp' + V);
+const recorte = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + f + '.webp' + V);
 const P = [
-  ...window.DUKKY_PRODUTOS.map((p) => ({ ...p, id: p.f, img: foto(p.f) })),
+  ...window.DUKKY_PRODUTOS.map((p) => ({ ...p, id: p.f, img: foto(p.f), cena: !fotos['produto:' + p.f] })),
   ...(painel.novos || []).map((p) => ({ ...p, img: enviada(p.foto) })),
 ];
 for (const [local, quadro] of [['qualidade', '.qphoto'], ['fabrica', '.fphoto']]) {
@@ -42,8 +45,8 @@ const FAQ = [
 /* -------- monta as seções -------- */
 const cats = ['Todos', ...new Set(P.map((p) => p.c))];
 $('#chips').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-$('#grid').innerHTML = P.map((p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`).join('');
-$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.map((f, j) => `<img src="${foto(f)}" alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
+$('#grid').innerHTML = P.map((p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`).join('');
+$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.map((f, j) => `<img src="${recorte(f)}" alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
 const MQ = ['Desde 2018', 'Santana do Paraíso (MG)', 'Perfume que dura', 'Fabricação própria', 'Ótimo rendimento', 'Qualidade de fábrica', 'Preço justo', 'Atendimento a revendas'];
 const mqh = MQ.map((w) => `<span>${esc(w)}</span>`).join('');
 $('#mq').innerHTML = mqh + mqh;
@@ -124,7 +127,7 @@ const hc = $('#water');
 const MOB = () => innerWidth / innerHeight < .8;
 const startMob = MOB();
 const local = startMob ? 'inicio-celular' : 'inicio';
-const src = fotos[local] ? enviada(fotos[local]) : I + (startMob ? 'grupo-m' : 'grupo') + '.webp';
+const src = fotos[local] ? enviada(fotos[local]) : I + (startMob ? 'grupo-m' : 'grupo') + '.webp' + V;
 $('#heroFallback').src = src;
 const img = new Image();
 img.onload = () => {
