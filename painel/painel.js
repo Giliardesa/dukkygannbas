@@ -85,7 +85,7 @@ function listar() {
   const q = tirarAcento($('#busca').value);
   const itens = [
     ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
-    ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + p.f + '.webp' }; }),
+    ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + 'cat/' + p.f + '.webp' }; }),
   ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q));
   $('#produtos').replaceChildren(...itens.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p)));
   if (!itens.length) $('#produtos').append(el('p', { textContent: 'Nenhum produto encontrado.' }));
