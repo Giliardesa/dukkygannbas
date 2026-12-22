@@ -58,8 +58,28 @@ $('#chips').addEventListener('click', (e) => {
   const c = b.dataset.c;
   $$('.card').forEach((k) => { k.hidden = c !== 'Todos' && k.dataset.c !== c; });
   count();
+  grid.scrollLeft = 0; nav();
 });
 count();
+
+/* carrossel: duas linhas, setas para os lados */
+const grid = $('#grid');
+const cols = () => +getComputedStyle(grid).getPropertyValue('--cols') || 4;
+const stepW = () => { const k = grid.querySelector('.card:not([hidden])'); return k ? (k.offsetWidth + parseFloat(getComputedStyle(grid).columnGap)) * cols() : grid.clientWidth; };
+const nav = () => {
+  const max = grid.scrollWidth - grid.clientWidth - 2;
+  const total = Math.max(1, Math.ceil(Math.ceil($$('.card:not([hidden])').length / 2) / cols()));
+  const cur = Math.min(total, Math.round(grid.scrollLeft / Math.max(1, stepW())) + 1);
+  $('#page').textContent = total > 1 ? cur + ' de ' + total : '';
+  ['#prev', '#prev2'].forEach((s) => ($(s).disabled = grid.scrollLeft <= 2));
+  ['#next', '#next2'].forEach((s) => ($(s).disabled = grid.scrollLeft >= max));
+};
+const go = (d) => grid.scrollBy({ left: d * stepW(), behavior: reduce ? 'auto' : 'smooth' });
+['#prev', '#prev2'].forEach((s) => $(s).addEventListener('click', () => go(-1)));
+['#next', '#next2'].forEach((s) => $(s).addEventListener('click', () => go(1)));
+grid.addEventListener('scroll', () => requestAnimationFrame(nav), { passive: true });
+addEventListener('resize', nav);
+nav();
 
 /* detalhes do produto */
 const modal = $('#modal');
