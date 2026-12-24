@@ -25,3 +25,6 @@ Os capítulos 3D são as seções com `data-cena` no `index.html`; as posições
 
 ## Publicar na Hostinger
 hPanel → Sites → Gerenciar → Avançado → Git: este repositório, branch `main`, diretório `public_html`. Com o deploy automático ligado, cada push atualiza o site.
+
+## Artes vetoriais
+- `arte/rotulo-floral-1l/`: rótulo Desodorante Floral Festa das Flores 1 L, redesenhado em vetor a partir da foto (SVG e PDF, textos em curvas). **Antes de imprimir:** trocar o código de barras provisório (`0000000000000`) e conferir os textos legais do painel lateral.
