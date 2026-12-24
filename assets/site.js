@@ -13,7 +13,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const painel = await fetch('painel/dados.php', { cache: 'no-store', signal: AbortSignal.timeout?.(3000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const fotos = painel.fotos || {}, extras = painel.extras || {};
 const enviada = (f) => 'painel/foto.php?f=' + encodeURIComponent(f);
-const V = '?v=4';
+const V = '?v=5';
 /* catálogo: foto com fundo; kits e início: produto recortado, sem fundo */
 const foto = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + 'cat/' + f + '.webp' + V);
 const recorte = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + f + '.webp' + V);
