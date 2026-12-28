@@ -44,6 +44,9 @@ const FAQ = [
 
 /* -------- monta as seções -------- */
 const cats = ['Todos', ...new Set(P.map((p) => p.c))];
+/* catálogo em ordem alfabética; o mesmo produto em tamanhos diferentes fica junto, do menor para o maior */
+const volume = (v) => { const m = String(v || '').replace(',', '.').match(/([\d.]+)\s*(ml|kg|g|l)/i); if (!m) return 0; const n = parseFloat(m[1]); return /ml|^g$/i.test(m[2]) ? n : n * 1000; };
+P.sort((a, b) => a.n.localeCompare(b.n, 'pt-BR', { sensitivity: 'base' }) || volume(a.v) - volume(b.v));
 $('#chips').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 $('#grid').innerHTML = P.map((p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`).join('');
 $('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.map((f, j) => `<img src="${recorte(f)}" alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
@@ -60,7 +63,7 @@ $('#chips').addEventListener('click', (e) => {
   $$('#chips button').forEach((x) => x.setAttribute('aria-pressed', x === b));
   const c = b.dataset.c;
   $$('.card').forEach((k) => { k.hidden = c !== 'Todos' && k.dataset.c !== c; });
-  count();
+  count(); ordenar();
   grid.scrollLeft = 0; nav();
 });
 count();
@@ -81,8 +84,20 @@ const go = (d) => grid.scrollBy({ left: d * stepW(), behavior: reduce ? 'auto' :
 ['#prev', '#prev2'].forEach((s) => $(s).addEventListener('click', () => go(-1)));
 ['#next', '#next2'].forEach((s) => $(s).addEventListener('click', () => go(1)));
 grid.addEventListener('scroll', () => requestAnimationFrame(nav), { passive: true });
-addEventListener('resize', nav);
-nav();
+/* a grade enche por colunas; aqui a ordem é refeita para a leitura seguir as linhas,
+   da esquerda para a direita, página por página */
+let colsAtual = 0;
+const ordenar = () => {
+  const c = cols(); colsAtual = c;
+  const vis = $$('.card:not([hidden])');
+  vis.forEach((k, i) => {
+    const pag = Math.floor(i / (2 * c)), m = Math.min(2 * c, vis.length - pag * 2 * c), n = Math.ceil(m / 2);
+    const r = i - pag * 2 * c, lin = r < n ? 0 : 1, col = lin ? r - n : r;
+    k.style.order = pag * 2 * c + col * 2 + lin;
+  });
+};
+addEventListener('resize', () => { if (cols() !== colsAtual) ordenar(); nav(); });
+ordenar(); nav();
 
 /* detalhes do produto */
 const modal = $('#modal');
