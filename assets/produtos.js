@@ -22,6 +22,7 @@ window.DUKKY_PRODUTOS = [
   { f: 'eucalipto', n: 'Limpador Perfumado Eucalipto', c: 'Pisos e ambientes', v: '1 litro', d: 'Limpador perfumado de uso geral. Desinfeta ambientes.' },
   { f: 'eucalipto-2l', n: 'Limpador Perfumado Eucalipto Uso Geral', c: 'Pisos e ambientes', v: '2 litros', d: 'Limpador perfumado de uso geral, com perfume de eucalipto.' },
   { f: 'alva-2l', n: 'Limpador Perfumado Alva', c: 'Pisos e ambientes', v: '2 litros', d: 'Limpador perfumado para pisos e ambientes.' },
+  { f: 'alva-5l', n: 'Limpador Perfumado Alva', c: 'Pisos e ambientes', v: '5 litros', d: 'Limpador perfumado para pisos e ambientes.' },
   { f: 'pinho-brix', n: 'Pinho Brix', c: 'Pisos e ambientes', v: '1 litro', d: 'Limpador perfumado com base de óleo de pinho. Desinfeta ambientes.' },
   { f: 'eucalipto-gel', n: 'Eucalipto Gel Dukmax', c: 'Pisos e ambientes', v: '2 litros', d: 'Limpador em gel de uso geral, com perfume de eucalipto.' },
   { f: 'pinho-gel', n: 'Pinho Gel Dukmax', c: 'Pisos e ambientes', v: '2 litros', d: 'Limpador em gel de uso geral, com perfume de pinho.' },
