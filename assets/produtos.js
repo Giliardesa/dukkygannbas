@@ -39,7 +39,8 @@ window.DUKKY_PRODUTOS = [
   { f: 'ayda-holl', n: 'Desodorizante Ayda Holl', c: 'Aromatizantes', v: '1 litro', d: 'Desodorizante Show das Flores, que perfuma o seu ambiente.' },
   { f: 'floral-1l', n: 'Desodorizante Floral Festa das Flores', c: 'Aromatizantes', v: '1 litro', d: 'Limpador perfumado com fragrância floral, que deixa o ambiente cheiroso.' },
   { f: 'purpura-1l', n: 'Desodorizante Púrpura Orquídea Negra', c: 'Aromatizantes', v: '1 litro', d: 'Limpador perfumado com fragrância de orquídea negra.' },
-  { f: 'magnatta', n: 'Essência de Eucalipto Magnatta Saunas', c: 'Aromatizantes', v: '500 ml e 1 litro', d: 'Essência de eucalipto pronta para uso, para saunas secas e a vapor.' },
+  { f: 'magnatta-500', n: 'Essência de Eucalipto Magnatta Saunas', c: 'Aromatizantes', v: '500 ml', d: 'Essência de eucalipto pronta para uso, para saunas secas e a vapor.' },
+  { f: 'magnatta', n: 'Essência de Eucalipto Magnatta Saunas', c: 'Aromatizantes', v: '1 litro', d: 'Essência de eucalipto pronta para uso, para saunas secas e a vapor.' },
   { f: 'autochamps', n: 'Shampoo Automotivo Autochamps Ultra', c: 'Automotivo', v: '1 litro', d: 'Shampoo automotivo para lavar o seu carro.' },
 ];
 

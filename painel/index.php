@@ -117,7 +117,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
   </form>
 </dialog>
 <div id="recado" role="status" hidden></div>
-<script src="../assets/produtos.js?v=10"></script>
+<script src="../assets/produtos.js?v=11"></script>
 <?php endif ?>
 <?php if ($tela !== 'erro'): ?><script src="painel.js?v=3"></script><?php endif ?>
 </body>
