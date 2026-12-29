@@ -35,9 +35,21 @@ section:last-child{padding-bottom:70px}
 .mini img{width:64px;height:64px;object-fit:contain;padding:4px}
 .mini button{position:absolute;right:-6px;top:-6px;width:30px;height:30px;border-radius:50%;border:2px solid var(--red);background:#fff;color:var(--red);font:700 16px/1 var(--sans);cursor:pointer;padding:0}
 label{display:grid;gap:6px;font-weight:600;font-size:16px;margin-top:16px}
-input,textarea{font:17px var(--sans);color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+input,textarea,select{font:17px var(--sans);color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
 input[type=range]{padding:0;border:0}
-.busca{max-width:420px}
+.filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 16px}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.quadro{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.quadro h3{margin:0}
+.quadro ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.quadro li{display:flex;align-items:center;gap:8px;min-height:40px;background:var(--bg);border-radius:10px;padding:0 12px;font-weight:600;font-size:16px}
+.quadro li button{width:32px;height:32px;margin-right:-6px;border:0;background:none;color:var(--red);font:700 20px/1 var(--sans);cursor:pointer}
+.cad .campos{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.cad label{flex:1 1 110px}
+.nova{margin-top:8px}
+.nova summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:16px;padding:6px 0}
+.nova .cad{background:var(--bg);border-radius:12px;padding:0 14px 14px}
+.ordem{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .caixa{width:min(460px,calc(100% - 32px));margin:50px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px}
 .caixa .bt{width:100%;margin-top:22px}
 .aviso{color:var(--red);font-weight:600;margin-top:14px}
@@ -46,7 +58,9 @@ dialog::backdrop{background:rgba(6,22,28,.6)}
 .escolher{position:relative;overflow:hidden}
 .escolher input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
 .previa{margin-top:16px;border-radius:14px;padding:12px;display:grid;place-items:center;background:repeating-conic-gradient(#dde6ea 0 25%,#f7f9fa 0 50%) 0/24px 24px}
+.previa.varias{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
 .previa canvas{max-width:100%;max-height:300px;display:block}
 .marca{display:flex;align-items:center;gap:10px}
 .marca input{width:24px;height:24px}
 #recado{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;z-index:5;max-width:calc(100vw - 32px)}
+@media(max-width:700px){.filtros,.duas{grid-template-columns:1fr}}

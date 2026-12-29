@@ -21,12 +21,37 @@ const P = [
   ...window.DUKKY_PRODUTOS.map((p) => ({ ...p, id: p.f, img: foto(p.f), cena: !fotos['produto:' + p.f] })),
   ...(painel.novos || []).map((p) => ({ ...p, img: enviada(p.foto) })),
 ];
-for (const [local, quadro] of [['qualidade', '.qphoto'], ['fabrica', '.fphoto']]) {
-  if (!fotos[local]) continue;
-  const im = $(quadro + ' img');
+if (fotos.qualidade) {
+  const im = $('.qphoto img');
   /* o quadro acompanha o formato da foto enviada, para não cortar */
-  im.addEventListener('load', () => { $(quadro).style.aspectRatio = clamp(im.naturalWidth / im.naturalHeight, .75, 1.6); });
-  im.src = enviada(fotos[local]);
+  im.addEventListener('load', () => { $('.qphoto').style.aspectRatio = clamp(im.naturalWidth / im.naturalHeight, .75, 1.6); });
+  im.src = enviada(fotos.qualidade);
+}
+
+/* -------- carrossel da fábrica: troca só quando a pessoa toca ou arrasta -------- */
+const fab = painel.fabrica?.length ? painel.fabrica : ['site-1', 'site-2', 'site-3', 'site-4'];
+{
+  const trilho = $('#fabTrilho'), alt = 'Fábrica da Dukky Gannbas em Santana do Paraíso';
+  trilho.innerHTML = fab.map((f, i) => `<div class="fslide"><img src="${f.startsWith('site-') ? I + 'fabrica/' + f + '.webp' : enviada(f)}" alt="${esc(alt)}${fab.length > 1 ? ', foto ' + (i + 1) + ' de ' + fab.length : ''}" loading="lazy"></div>`).join('');
+  /* foto fora do formato 1080x1350 aparece inteira, com as sobras preenchidas por ela mesma desfocada */
+  trilho.querySelectorAll('img').forEach((im) => {
+    const ver = () => { if (Math.abs(im.naturalWidth / im.naturalHeight - .8) > .06) { im.parentNode.classList.add('inteira'); im.parentNode.style.setProperty('--f', `url("${im.src}")`); } };
+    if (im.complete && im.naturalWidth) ver(); else im.addEventListener('load', ver);
+  });
+  if (fab.length > 1) {
+    const pontos = $('#fabPontos');
+    pontos.innerHTML = fab.map((_, i) => `<button type="button" aria-label="Ver foto ${i + 1}"></button>`).join('');
+    $('#fabNav').hidden = false;
+    const atual = () => Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth));
+    const ir = (i) => trilho.scrollTo({ left: ((i + fab.length) % fab.length) * trilho.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+    const marcar = () => [...pontos.children].forEach((b, i) => b.setAttribute('aria-current', i === atual()));
+    $('#fabAnt').onclick = () => ir(atual() - 1);
+    $('#fabProx').onclick = () => ir(atual() + 1);
+    pontos.addEventListener('click', (e) => { const i = [...pontos.children].indexOf(e.target); if (i >= 0) ir(i); });
+    trilho.addEventListener('scroll', () => requestAnimationFrame(marcar), { passive: true });
+    addEventListener('resize', marcar);
+    marcar();
+  }
 }
 
 const KITS = [
@@ -44,60 +69,67 @@ const FAQ = [
 
 /* -------- monta as seções -------- */
 const cats = ['Todos', ...new Set(P.map((p) => p.c))];
-/* catálogo em ordem alfabética; o mesmo produto em tamanhos diferentes fica junto, do menor para o maior */
-const volume = (v) => { const m = String(v || '').replace(',', '.').match(/([\d.]+)\s*(ml|kg|g|l)/i); if (!m) return 0; const n = parseFloat(m[1]); return /ml|^g$/i.test(m[2]) ? n : n * 1000; };
-P.sort((a, b) => a.n.localeCompare(b.n, 'pt-BR', { sensitivity: 'base' }) || volume(a.v) - volume(b.v));
+/* catálogo: uma fileira por gramatura, da menor para a maior; dentro dela, ordem alfabética */
+const T = window.DUKKY_TAMANHOS;
+P.sort((a, b) => a.n.localeCompare(b.n, 'pt-BR', { sensitivity: 'base' }));
+const tamanhos = [...new Set(P.flatMap((p) => T.lista(p.v)))].sort((a, b) => T.valor(a) - T.valor(b));
 $('#chips').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-$('#grid').innerHTML = P.map((p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`).join('');
-$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.map((f, j) => `<img src="${recorte(f)}" alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
+const cartao = (p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`;
+$('#grid').innerHTML = tamanhos.map((t) => `<section class="tam" aria-label="Produtos de ${esc(t)}"><div class="tamcab"><h3>${esc(t)}</h3><span class="count"></span><div class="arrows"><button type="button" class="arrow" data-d="-1" aria-label="Ver produtos anteriores de ${esc(t)}">&#8592;</button><span class="page"></span><button type="button" class="arrow" data-d="1" aria-label="Ver mais produtos de ${esc(t)}">&#8594;</button></div></div><div class="faixa">${P.map((p, i) => (T.lista(p.v).includes(t) ? cartao(p, i) : '')).join('')}</div></section>`).join('');
+$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.map((f, j) => `<img src="${recorte(f)}"${fotos['produto:' + f] ? ` data-f="${f}"` : ''} alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
+/* foto enviada pelo painel com fundo: preenche o quadro no catálogo, e nos kits vale o recorte do site */
+const temFundo = (im) => {
+  const c = document.createElement('canvas'); c.width = c.height = 24;
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
+  return x.getImageData(0, 0, 24, 24).data.every((v, i) => i % 4 < 3 || v > 250);
+};
+$$('.card .pic:not(.cena) img, .kit .grp img[data-f]').forEach((im) => {
+  const ver = () => {
+    if (!temFundo(im)) return;
+    if (im.dataset.f) im.src = I + im.dataset.f + '.webp' + V; else im.parentNode.classList.add('cena');
+  };
+  if (im.complete && im.naturalWidth) ver(); else im.addEventListener('load', ver, { once: true });
+});
 const MQ = ['Desde 2018', 'Santana do Paraíso (MG)', 'Perfume que dura', 'Fabricação própria', 'Ótimo rendimento', 'Qualidade de fábrica', 'Preço justo', 'Atendimento a revendas'];
 const mqh = MQ.map((w) => `<span>${esc(w)}</span>`).join('');
 $('#mq').innerHTML = mqh + mqh;
 $('#faq').innerHTML = FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 $$('.js-wa').forEach((a) => { a.href = waLink(); a.target = '_blank'; a.rel = 'noopener'; });
 
+/* fileiras do catálogo: cada gramatura rola para os lados com as suas setas */
+const plural = (n) => n + (n === 1 ? ' produto' : ' produtos');
+const fileiras = $$('.tam').map((sec) => {
+  const faixa = sec.querySelector('.faixa'), [ant, prox] = sec.querySelectorAll('.arrow');
+  const visiveis = () => [...faixa.querySelectorAll('.card:not([hidden])')];
+  const passo = () => faixa.clientWidth + parseFloat(getComputedStyle(faixa).columnGap || 0);
+  const nav = () => {
+    const vis = visiveis();
+    if (!vis.length) return;
+    const cols = +getComputedStyle(faixa).getPropertyValue('--cols') || 4;
+    const total = Math.ceil(vis.length / cols), max = faixa.scrollWidth - faixa.clientWidth - 2;
+    const fim = faixa.scrollLeft >= max;
+    sec.querySelector('.arrows').hidden = total < 2;
+    sec.querySelector('.page').textContent = (fim ? total : Math.min(total, Math.round(faixa.scrollLeft / passo()) + 1)) + ' de ' + total;
+    ant.disabled = faixa.scrollLeft <= 2; prox.disabled = fim;
+  };
+  sec.querySelector('.arrows').addEventListener('click', (e) => { const b = e.target.closest('.arrow'); if (b) faixa.scrollBy({ left: b.dataset.d * passo(), behavior: reduce ? 'auto' : 'smooth' }); });
+  faixa.addEventListener('scroll', () => requestAnimationFrame(nav), { passive: true });
+  addEventListener('resize', nav);
+  return () => { const n = visiveis().length; sec.hidden = !n; sec.querySelector('.count').textContent = plural(n); faixa.scrollLeft = 0; nav(); };
+});
+
 /* filtro por categoria */
-const count = () => { const n = $$('.card:not([hidden])').length; $('#count').textContent = n + (n === 1 ? ' produto' : ' produtos'); };
+const filtrar = (c) => {
+  $$('.card').forEach((k) => { k.hidden = c !== 'Todos' && k.dataset.c !== c; });
+  $('#count').textContent = plural(P.filter((p) => c === 'Todos' || p.c === c).length);
+  fileiras.forEach((f) => f());
+};
 $('#chips').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   $$('#chips button').forEach((x) => x.setAttribute('aria-pressed', x === b));
-  const c = b.dataset.c;
-  $$('.card').forEach((k) => { k.hidden = c !== 'Todos' && k.dataset.c !== c; });
-  count(); ordenar();
-  grid.scrollLeft = 0; nav();
+  filtrar(b.dataset.c);
 });
-count();
-
-/* carrossel: duas linhas, setas para os lados */
-const grid = $('#grid');
-const cols = () => +getComputedStyle(grid).getPropertyValue('--cols') || 4;
-const stepW = () => { const k = grid.querySelector('.card:not([hidden])'); return k ? (k.offsetWidth + parseFloat(getComputedStyle(grid).columnGap)) * cols() : grid.clientWidth; };
-const nav = () => {
-  const max = grid.scrollWidth - grid.clientWidth - 2;
-  const total = Math.max(1, Math.ceil(Math.ceil($$('.card:not([hidden])').length / 2) / cols()));
-  const cur = Math.min(total, Math.round(grid.scrollLeft / Math.max(1, stepW())) + 1);
-  $('#page').textContent = total > 1 ? cur + ' de ' + total : '';
-  ['#prev', '#prev2'].forEach((s) => ($(s).disabled = grid.scrollLeft <= 2));
-  ['#next', '#next2'].forEach((s) => ($(s).disabled = grid.scrollLeft >= max));
-};
-const go = (d) => grid.scrollBy({ left: d * stepW(), behavior: reduce ? 'auto' : 'smooth' });
-['#prev', '#prev2'].forEach((s) => $(s).addEventListener('click', () => go(-1)));
-['#next', '#next2'].forEach((s) => $(s).addEventListener('click', () => go(1)));
-grid.addEventListener('scroll', () => requestAnimationFrame(nav), { passive: true });
-/* a grade enche por colunas; aqui a ordem é refeita para a leitura seguir as linhas,
-   da esquerda para a direita, página por página */
-let colsAtual = 0;
-const ordenar = () => {
-  const c = cols(); colsAtual = c;
-  const vis = $$('.card:not([hidden])');
-  vis.forEach((k, i) => {
-    const pag = Math.floor(i / (2 * c)), m = Math.min(2 * c, vis.length - pag * 2 * c), n = Math.ceil(m / 2);
-    const r = i - pag * 2 * c, lin = r < n ? 0 : 1, col = lin ? r - n : r;
-    k.style.order = pag * 2 * c + col * 2 + lin;
-  });
-};
-addEventListener('resize', () => { if (cols() !== colsAtual) ordenar(); nav(); });
-ordenar(); nav();
+filtrar('Todos');
 
 /* detalhes do produto */
 const modal = $('#modal');

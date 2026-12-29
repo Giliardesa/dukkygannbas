@@ -46,7 +46,6 @@ const SECOES = [
   { local: 'inicio', n: 'Início (computador)', o: 'grupo.webp', lado: 3000, recorte: true, exige: true, dica: 'Foto de todos os produtos juntos, deitada e sem fundo (PNG transparente).' },
   { local: 'inicio-celular', n: 'Início (celular)', o: 'grupo-m.webp', lado: 2400, recorte: true, exige: true, dica: 'Foto de todos os produtos juntos, em pé e sem fundo (PNG transparente).' },
   { local: 'qualidade', n: 'Qualidade', o: 'eucalipto-cena.jpg', lado: 1600, dica: 'Foto ao lado das três frases. Fotos quadradas ou em pé ficam melhores.' },
-  { local: 'fabrica', n: 'A fábrica', o: 'fabrica.jpg', lado: 1600, dica: 'Foto da seção Sobre a fábrica. Fotos deitadas ficam melhores.' },
 ];
 const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
 const botao = (txt, cls, onclick) => el('button', { type: 'button', className: 'bt leve ' + cls, textContent: txt, onclick });
@@ -78,23 +77,91 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
   c.append(acoes);
   return c;
 }
-const FOTO_PRODUTO = { lado: 1400, recorte: true, dica: 'O ideal é o produto inteiro, de frente, em um fundo branco ou liso.' };
+const FOTO_FABRICA = { lado: 1600, dica: 'Use foto em pé, de 1080 x 1350 px. Em outro formato, ela aparece inteira, com as sobras desfocadas.' };
+function cartaoFabrica(f, i, todas) {
+  const nome = 'foto ' + (i + 1) + ' da fábrica';
+  const mover = (txt, para, trava) => Object.assign(botao(txt, '', async () => {
+    try { D = (await enviar('fab-mover', { qual: f, para })).dados; listar(); } catch (x) { recado(x.message); }
+  }), { disabled: trava });
+  const acoes = el('div', { className: 'acoes' }, botao('Trocar foto', '', () => abrir({ titulo: 'Trocar a ' + nome, acao: 'fab-trocar', campos: { qual: f }, ok: 'Foto trocada no site.', ...FOTO_FABRICA })));
+  if (todas.length > 1) acoes.append(
+    el('div', { className: 'ordem' }, mover('← Antes', 'antes', !i), mover('Depois →', 'depois', i === todas.length - 1)),
+    botao('Tirar do carrossel', 'perigo', () => direto('Tirar a ' + nome + ' do site?', 'fab-tirar', { qual: f }, 'Foto retirada do site.')));
+  return el('article', { className: 'item' }, el('div', { className: 'foto' }, el('img', { src: f.startsWith('site-') ? IMG + 'fabrica/' + f + '.webp' : url(f), alt: '', loading: 'lazy' })), el('h3', { textContent: 'Foto ' + (i + 1) }), acoes);
+}
+
+/* -------- categorias e gramaturas -------- */
+const TAM = window.DUKKY_TAMANHOS;
+const todosProdutos = () => [...BASE, ...D.novos];
+const alfabetica = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
+const usadas = (tipo) => new Set(todosProdutos().flatMap((p) => (tipo === 'categoria' ? [p.c] : TAM.lista(p.v))));
+const opcoes = (tipo) => (tipo === 'categoria'
+  ? [...new Set([...usadas(tipo), ...D.categorias])].sort(alfabetica)
+  : [...new Set([...usadas(tipo), ...D.gramaturas])].sort((a, b) => TAM.valor(a) - TAM.valor(b)));
+function preencher(sel, tipo, vazio) {
+  const v = sel.value, l = opcoes(tipo);
+  sel.replaceChildren(el('option', { value: '', textContent: vazio }), ...l.map((o) => el('option', { value: o, textContent: o })));
+  sel.value = l.includes(v) ? v : '';
+}
+function listarCadastros() {
+  for (const [tipo, lista, onde] of [['categoria', 'categorias', '#listaCat'], ['gramatura', 'gramaturas', '#listaGram']]) {
+    const uso = usadas(tipo);
+    $(onde).replaceChildren(...opcoes(tipo).map((o) => {
+      const li = el('li', { textContent: o });
+      if (D[lista].includes(o) && !uso.has(o)) {
+        const b = el('button', { type: 'button', textContent: '×', onclick: () => direto('Apagar "' + o + '" da lista?', 'descadastrar', { tipo, valor: o }, 'Cadastro apagado.') });
+        b.setAttribute('aria-label', 'Apagar ' + o);
+        li.append(b);
+      }
+      return li;
+    }));
+    preencher($(tipo === 'categoria' ? '#fCat' : '#fGram'), tipo, 'Todas');
+    preencher($('#editor').elements[tipo === 'categoria' ? 'categoria' : 'volume'], tipo, 'Escolha…');
+  }
+}
+/* o mesmo mini-formulário aparece no fim da página e dentro do cadastro do produto */
+document.querySelectorAll('.cad').forEach((cx) => {
+  const tipo = cx.dataset.tipo, ehCat = tipo === 'categoria';
+  const valor = el('input', { type: 'text', maxLength: ehCat ? 40 : 10, inputMode: ehCat ? 'text' : 'decimal', placeholder: ehCat ? 'Ex.: Piscina' : 'Ex.: 750' });
+  const un = el('select', {}, ...[['ml', 'ml'], ['l', 'litros'], ['g', 'gramas'], ['kg', 'kg']].map(([value, textContent]) => el('option', { value, textContent })));
+  const av = el('p', { className: 'aviso', hidden: true });
+  const b = botao('Cadastrar', '', async () => {
+    const v = valor.value.trim();
+    if (!v) return mostrarErro(av, ehCat ? 'Digite o nome da categoria.' : 'Digite o número da gramatura.');
+    const igual = ehCat && opcoes(tipo).find((o) => tirarAcento(o) === tirarAcento(v));
+    b.disabled = true; mostrarErro(av);
+    try {
+      let certo = igual;
+      if (!igual) { const antes = opcoes(tipo); const r = await enviar('cadastrar', { tipo, valor: v, unidade: un.value }); D = r.dados; certo = r.cadastrado; listar(); recado(antes.includes(certo) ? '"' + certo + '" já estava na lista.' : '"' + certo + '" cadastrada.'); }
+      else recado('"' + certo + '" já estava na lista.');
+      valor.value = '';
+      if (cx.dataset.campo) { $('#editor').elements[cx.dataset.campo].value = certo; cx.parentNode.open = false; }
+    } catch (x) { mostrarErro(av, x.message); } finally { b.disabled = false; }
+  });
+  valor.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); b.click(); } });
+  cx.append(el('div', { className: 'campos' }, el('label', { textContent: ehCat ? 'Nova categoria' : 'Nova gramatura' }, valor), ...(ehCat ? [] : [el('label', { textContent: 'Unidade' }, un)]), b), av);
+});
+
+const FOTO_PRODUTO = { lado: 1400, recorte: true, dica: 'O ideal é uma foto em pé, com o produto inteiro e de frente.' };
 
 function listar() {
   $('#secoes').replaceChildren(...SECOES.map((s) => cartao(s.n, s.dica, D.fotos[s.local] ? url(D.fotos[s.local]) : IMG + s.o, !!D.fotos[s.local], { local: s.local }, s)));
-  const q = tirarAcento($('#busca').value);
+  $('#fabrica').replaceChildren(...D.fabrica.map(cartaoFabrica));
+  listarCadastros();
+  const q = tirarAcento($('#busca').value), cat = $('#fCat').value, gram = $('#fGram').value;
   const itens = [
     ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
     ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + 'cat/' + p.f + '.webp' }; }),
-  ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q));
+  ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)))
+    .sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v));
+  $('#quantos').textContent = itens.length + (itens.length === 1 ? ' produto' : ' produtos') + ', em ordem alfabética';
   $('#produtos').replaceChildren(...itens.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p)));
   if (!itens.length) $('#produtos').append(el('p', { textContent: 'Nenhum produto encontrado.' }));
-  $('#cats').replaceChildren(...[...new Set([...BASE, ...D.novos].map((p) => p.c))].map((c) => el('option', { value: c })));
 }
 const tirarAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /* -------- preparo da foto -------- */
-let T = null, orig = null, pronta = null;
+let T = null, orig = null, pronta = null, lote = [];
 
 async function carregar(arq) {
   const im = new Image();
@@ -193,7 +260,10 @@ const copia = (c) => { const s = el('canvas', { width: c.width, height: c.height
 /* -------- janela -------- */
 const jan = $('#janela'), ed = $('#editor');
 function abrir(t) {
-  T = t; orig = pronta = null;
+  T = t; orig = pronta = null; lote = [];
+  $('#arquivo').multiple = !!t.varias;
+  document.querySelectorAll('.nova').forEach((n) => (n.open = false));
+  $('#previa').classList.remove('varias');
   ed.reset();
   $('#jTitulo').textContent = t.titulo;
   $('#jDica').textContent = t.dica || '';
@@ -202,7 +272,7 @@ function abrir(t) {
   $('#jCampos').hidden = t.acao !== 'produto';
   for (const n of ['nome', 'categoria', 'volume']) ed.elements[n].required = t.acao === 'produto';
   if (t.produto) for (const [n, k] of [['nome', 'n'], ['categoria', 'c'], ['volume', 'v'], ['descricao', 'd']]) ed.elements[n].value = t.produto[k];
-  $('.escolher span').textContent = 'Escolher foto';
+  $('.escolher span').textContent = t.varias ? 'Escolher fotos' : 'Escolher foto';
   $('#salvar').disabled = !t.semFoto;
   mostrarErro($('#jErro'));
   jan.showModal();
@@ -212,10 +282,19 @@ $('#arquivo').addEventListener('change', async (e) => {
   if (!arq) return;
   $('#salvar').disabled = true;
   try {
+    if (T.varias) {
+      mostrarErro($('#jErro'));
+      lote = [];
+      for (const a of e.target.files) lote.push(await carregar(a));
+      $('#previa').classList.add('varias');
+      $('#previa').replaceChildren(...lote);
+      $('#previa').hidden = $('#salvar').disabled = !lote.length;
+      return;
+    }
     orig = await carregar(arq);
     const cheia = !transparente(orig);
     $('#fundo').hidden = !T.recorte || !cheia;
-    $('#tirarFundo').checked = T.recorte && cheia && borda(orig).lisa;
+    $('#tirarFundo').checked = T.exige && cheia && borda(orig).lisa;
     $('.escolher span').textContent = 'Escolher outra foto';
     previa();
   } catch (x) { orig = pronta = null; $('#previa').hidden = $('#fundo').hidden = true; mostrarErro($('#jErro'), x.message); }
@@ -228,6 +307,16 @@ ed.addEventListener('submit', async (e) => {
   const b = $('#salvar'), alvo = T;
   b.disabled = true; b.textContent = 'Enviando…'; mostrarErro($('#jErro'));
   try {
+    if (alvo.varias) {
+      const total = lote.length;
+      while (lote.length) {
+        b.textContent = `Enviando ${total - lote.length + 1} de ${total}…`;
+        D = (await enviar(alvo.acao, { foto: await arquivoFinal(lote[0]) })).dados;
+        lote.shift().remove(); // o que já foi enviado sai da fila; se cair a internet, dá para continuar
+      }
+      listar(); jan.close(); recado(total === 1 ? 'Foto adicionada ao carrossel.' : total + ' fotos adicionadas ao carrossel.');
+      return;
+    }
     const campos = { ...alvo.campos };
     if (!alvo.semFoto) campos.foto = await arquivoFinal(pronta);
     if (alvo.acao === 'produto') for (const n of ['nome', 'categoria', 'volume', 'descricao']) campos[n] = ed.elements[n].value;
@@ -236,7 +325,8 @@ ed.addEventListener('submit', async (e) => {
   } catch (x) { mostrarErro($('#jErro'), x.message); } finally { b.disabled = false; b.textContent = 'Salvar no site'; }
 });
 $('#novo').onclick = () => abrir({ titulo: 'Adicionar produto', acao: 'produto', campos: {}, ok: 'Produto adicionado ao site.', ...FOTO_PRODUTO });
-$('#busca').addEventListener('input', listar);
+$('#fabNova').onclick = () => abrir({ titulo: 'Adicionar fotos da fábrica', acao: 'fab-adicionar', varias: true, ...FOTO_FABRICA, dica: 'Pode escolher várias de uma vez. ' + FOTO_FABRICA.dica });
+for (const c of ['#busca', '#fCat', '#fGram']) $(c).addEventListener('input', listar);
 $('#sair').onclick = async () => { try { await enviar('sair'); } finally { location.reload(); } };
 listar();
 })();

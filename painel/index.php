@@ -27,7 +27,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <title>Painel de fotos · Dukky Gannbas</title>
 <link rel="icon" href="../assets/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="painel.css?v=1">
+<link rel="stylesheet" href="painel.css?v=2">
 </head>
 <body data-tela="<?= $tela ?>">
 <script type="application/json" id="cfg"><?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
@@ -68,9 +68,27 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
     <div class="grade grandes" id="secoes"></div>
   </section>
   <section>
+    <div class="linha"><h2>Fotos da fábrica</h2><button class="bt cheio" id="fabNova" type="button">+ Adicionar fotos</button></div>
+    <p>Aparecem em carrossel na seção Sobre a fábrica, nesta ordem. Use fotos em pé, de 1080 x 1350 px.</p>
+    <div class="grade" id="fabrica"></div>
+  </section>
+  <section>
     <div class="linha"><h2>Produtos</h2><button class="bt cheio" id="novo" type="button">+ Adicionar produto</button></div>
-    <label class="busca">Procurar produto<input id="busca" type="search" placeholder="Ex.: eucalipto"></label>
+    <div class="filtros">
+      <label>Procurar produto<input id="busca" type="search" placeholder="Ex.: eucalipto"></label>
+      <label>Categoria<select id="fCat"></select></label>
+      <label>Gramatura<select id="fGram"></select></label>
+    </div>
+    <p id="quantos" aria-live="polite"></p>
     <div class="grade" id="produtos"></div>
+  </section>
+  <section id="cadastros">
+    <h2>Categorias e gramaturas</h2>
+    <p>São as opções que aparecem no cadastro do produto. Só dá para apagar as que você criou e que nenhum produto usa.</p>
+    <div class="duas">
+      <div class="quadro"><h3>Categorias</h3><ul id="listaCat"></ul><div class="cad" data-tipo="categoria"></div></div>
+      <div class="quadro"><h3>Gramaturas</h3><ul id="listaGram"></ul><div class="cad" data-tipo="gramatura"></div></div>
+    </div>
   </section>
 </main>
 
@@ -88,8 +106,10 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
     </div>
     <div id="jCampos">
       <label>Nome do produto<input name="nome" maxlength="80"></label>
-      <label>Categoria<input name="categoria" maxlength="40" list="cats"><datalist id="cats"></datalist></label>
-      <label>Conteúdo<input name="volume" maxlength="40" placeholder="Ex.: 2 litros"></label>
+      <label>Categoria<select name="categoria"></select></label>
+      <details class="nova"><summary>Não achou? Cadastrar outra categoria</summary><div class="cad" data-tipo="categoria" data-campo="categoria"></div></details>
+      <label>Gramatura<select name="volume"></select></label>
+      <details class="nova"><summary>Não achou? Cadastrar outra gramatura</summary><div class="cad" data-tipo="gramatura" data-campo="volume"></div></details>
       <label>Descrição<textarea name="descricao" maxlength="400" rows="3"></textarea></label>
     </div>
     <p class="aviso" role="alert" id="jErro" hidden></p>
@@ -97,8 +117,8 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
   </form>
 </dialog>
 <div id="recado" role="status" hidden></div>
-<script src="../assets/produtos.js?v=4"></script>
+<script src="../assets/produtos.js?v=10"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><script src="painel.js?v=2"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><script src="painel.js?v=3"></script><?php endif ?>
 </body>
 </html>

@@ -5,7 +5,7 @@ window.DUKKY_PRODUTOS = [
   { f: 'trix', n: 'Multiuso Limpa Tudo Trix', c: 'Multiuso', v: '1 litro', d: 'Multiuso com ação desengordurante.' },
   { f: 'lama-negra', n: 'Detergente Gel Lama Negra', c: 'Cozinha', v: '1 litro', d: 'Detergente em gel.' },
   { f: 'lama-negra-2l', n: 'Detergente Gel Lama Negra', c: 'Cozinha', v: '2 litros', d: 'Detergente em gel.' },
-  { f: 'neutro-1l', n: 'Detergente Lava Louças Neutro+', c: 'Cozinha', v: '1 litro (litrão)', d: 'Detergente lava-louças neutro. Rende 2 vezes mais.' },
+  { f: 'neutro-1l', n: 'Detergente Lava Louças Neutro+', c: 'Cozinha', v: '1 litro', d: 'Detergente lava-louças neutro, no litrão. Rende 2 vezes mais.' },
   { f: 'neutro-2l', n: 'Detergente Lava Louças Neutro+', c: 'Cozinha', v: '2 litros', d: 'Detergente lava-louças neutro. Rende 2 vezes mais.' },
   { f: 'neutro-5l', n: 'Detergente Neutro Concentrado', c: 'Cozinha', v: '5 litros', d: 'Detergente lava-louças neutro concentrado, em galão.' },
   { f: 'pinho-plus', n: 'Sabão Pastoso Pinho Plus', c: 'Cozinha', v: '2 litros', d: 'Sabão pastoso Otmus Gel concentrado.' },
@@ -42,3 +42,14 @@ window.DUKKY_PRODUTOS = [
   { f: 'magnatta', n: 'Essência de Eucalipto Magnatta Saunas', c: 'Aromatizantes', v: '500 ml e 1 litro', d: 'Essência de eucalipto pronta para uso, para saunas secas e a vapor.' },
   { f: 'autochamps', n: 'Shampoo Automotivo Autochamps Ultra', c: 'Automotivo', v: '1 litro', d: 'Shampoo automotivo para lavar o seu carro.' },
 ];
+
+/* -------- gramaturas: um produto pode ter mais de uma ("500 ml e 1 litro") -------- */
+window.DUKKY_TAMANHOS = {
+  lista: (v) => String(v || '').split(' e ').map((t) => t.trim()).filter(Boolean),
+  /* valor em ml ou g, para ordenar do menor para o maior; no empate, líquido vem antes de peso */
+  valor: (t) => {
+    const m = String(t).replace(',', '.').match(/([\d.]+)\s*(ml|kg|g|l)/i);
+    if (!m) return Infinity;
+    return parseFloat(m[1]) * (/^(ml|g)$/i.test(m[2]) ? 1 : 1000) + (/g$/i.test(m[2]) ? .5 : 0);
+  },
+};

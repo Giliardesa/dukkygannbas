@@ -5,10 +5,10 @@ declare(strict_types=1);
 // para que uma nova versão do site nunca apague nem exponha esses arquivos.
 define('PASTA', dirname(__DIR__, 2) . '/dukky-painel-dados');
 define('FOTOS', PASTA . '/fotos');
-const LOCAIS_FIXOS = ['inicio', 'inicio-celular', 'qualidade', 'fabrica'];
+const LOCAIS_FIXOS = ['inicio', 'inicio-celular', 'qualidade'];
 const TIPOS = ['image/webp' => 'webp', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 const NOME_FOTO = '/^[a-f0-9]{24}\.(webp|jpg|png)$/D';
-const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => []];
+const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => []];
 
 class Erro extends RuntimeException {}
 
@@ -56,8 +56,38 @@ function alterar(string $nome, array $padrao, callable $f): array {
 }
 
 function para_saida(array $d): array {
+    $d['fabrica'] = fotos_fabrica($d);
     foreach (['fotos', 'extras'] as $k) $d[$k] = (object) $d[$k];
     return $d;
+}
+
+/** Fotos do carrossel da fábrica, na ordem. As "site-N" vêm com o site, em assets/img/fabrica. */
+function fotos_fabrica(array $d): array {
+    return ($d['fabrica'] ?? []) ?: ['site-1', 'site-2', 'site-3', 'site-4'];
+}
+
+/** Escreve a gramatura sempre do mesmo jeito: 0,5 litro vira "500 ml", 2000 ml vira "2 litros". */
+function gramatura(string $numero, string $unidade): string {
+    $numero = str_replace(',', '.', trim($numero));
+    if (!preg_match('/^\d{1,6}(\.\d{1,3})?$/D', $numero) || !in_array($unidade, ['ml', 'l', 'g', 'kg'], true)) {
+        throw new Erro('Digite a gramatura só com números, por exemplo 750 ou 1,5.');
+    }
+    $n = round((float) $numero * (in_array($unidade, ['l', 'kg'], true) ? 1000 : 1), 3);
+    if ($n <= 0 || $n > 1000000) throw new Erro('Confira o número da gramatura.');
+    $peso = in_array($unidade, ['g', 'kg'], true);
+    $grande = $n >= 1000;
+    $v = $grande ? $n / 1000 : $n;
+    $txt = rtrim(rtrim(number_format($v, 3, ',', ''), '0'), ',');
+    return $txt . ' ' . ($peso ? ($grande ? 'kg' : 'g') : ($grande ? ($v < 2 ? 'litro' : 'litros') : 'ml'));
+}
+
+function gramatura_escolhida(): string {
+    $v = texto('volume', 40, true, 'Gramatura');
+    if (!preg_match('/^(\d+(?:,\d+)?) (ml|litros?|g|kg)$/D', $v, $m)
+        || gramatura($m[1], $m[2][0] === 'l' ? 'l' : $m[2]) !== $v) {
+        throw new Erro('Escolha uma gramatura da lista.');
+    }
+    return $v;
 }
 
 /** Só devolve o hash enquanto ele vale para o código publicado ou já usado. */

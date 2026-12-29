@@ -52,6 +52,7 @@ try {
     }
 
     $novo = fn(array $d, string $id) => array_search($id, array_column($d['novos'], 'id'), true);
+    $cadastrado = null;
     $mudar = match ($acao) {
         'trocar' => function (array $d) use ($novo) {
             $local = $_POST['local'] ?? '';
@@ -81,7 +82,7 @@ try {
         },
         'produto' => function (array $d) use ($novo) {
             $p = ['n' => texto('nome', 80, true, 'Nome'), 'c' => texto('categoria', 40, true, 'Categoria'),
-                'v' => texto('volume', 40, true, 'Conteúdo'), 'd' => texto('descricao', 400, false, 'Descrição')];
+                'v' => gramatura_escolhida(), 'd' => texto('descricao', 400, false, 'Descrição')];
             if (($_POST['id'] ?? '') !== '') {
                 $i = $novo($d, id_produto());
                 if ($i === false) throw new Erro('Produto não encontrado.');
@@ -100,9 +101,52 @@ try {
             unset($d['extras'][$id]);
             return $d;
         },
+        'fab-adicionar' => function (array $d) {
+            $l = fotos_fabrica($d);
+            if (count($l) >= 20) throw new Erro('O carrossel pode ter até 20 fotos.');
+            $l[] = guardar_foto($_FILES['foto'] ?? null);
+            $d['fabrica'] = $l;
+            return $d;
+        },
+        'fab-trocar', 'fab-tirar', 'fab-mover' => function (array $d) use ($acao) {
+            $l = fotos_fabrica($d);
+            $i = array_search((string) ($_POST['qual'] ?? ''), $l, true);
+            if ($i === false) throw new Erro('Esta foto não está mais no carrossel. Recarregue a página.');
+            if ($acao === 'fab-trocar') {
+                $l[$i] = guardar_foto($_FILES['foto'] ?? null);
+            } elseif ($acao === 'fab-tirar') {
+                if (count($l) < 2) throw new Erro('O carrossel precisa ter pelo menos uma foto. Use "Trocar foto".');
+                array_splice($l, $i, 1);
+            } else {
+                $j = $i + (($_POST['para'] ?? '') === 'antes' ? -1 : 1);
+                if (isset($l[$j])) [$l[$i], $l[$j]] = [$l[$j], $l[$i]];
+            }
+            $d['fabrica'] = $l;
+            return $d;
+        },
+        'cadastrar' => function (array $d) use (&$cadastrado) {
+            $cat = ($_POST['tipo'] ?? '') === 'categoria';
+            $lista = $cat ? 'categorias' : 'gramaturas';
+            $cadastrado = $cat ? texto('valor', 40, true, 'Categoria')
+                : gramatura(texto('valor', 12, true, 'Gramatura'), (string) ($_POST['unidade'] ?? ''));
+            foreach ($d[$lista] as $x) {
+                if (mb_strtolower($x) === mb_strtolower($cadastrado)) { $cadastrado = $x; return $d; }
+            }
+            if (count($d[$lista]) >= 60) throw new Erro('Limite de cadastros atingido.');
+            $d[$lista][] = $cadastrado;
+            return $d;
+        },
+        'descadastrar' => function (array $d) {
+            [$lista, $campo] = ($_POST['tipo'] ?? '') === 'categoria' ? ['categorias', 'c'] : ['gramaturas', 'v'];
+            $v = (string) ($_POST['valor'] ?? '');
+            if (in_array($v, array_column($d['novos'], $campo), true)) throw new Erro('Há produtos usando este cadastro.');
+            $d[$lista] = array_values(array_diff($d[$lista], [$v]));
+            return $d;
+        },
         default => throw new Erro('Pedido inválido.'),
     };
-    responder(['ok' => true, 'dados' => para_saida(alterar('site.json', VAZIO, $mudar))]);
+    $dados = para_saida(alterar('site.json', VAZIO, $mudar));
+    responder(['ok' => true, 'dados' => $dados, 'cadastrado' => $cadastrado]);
 } catch (Erro $e) {
     responder(['erro' => $e->getMessage()], 400);
 } catch (Throwable $e) {

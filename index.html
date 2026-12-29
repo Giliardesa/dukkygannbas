@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 </head>
 <body>
 
@@ -83,22 +83,11 @@
       <div class="sec-head">
         <p class="kicker">Catálogo</p>
         <h2>Nossos produtos</h2>
-        <p class="lead">Escolha uma categoria ou veja todos. Toque em um produto para ver os detalhes e pedir uma cotação.</p>
+        <p class="lead">Escolha uma categoria ou veja todos. Os produtos estão separados por tamanho, do menor para o maior. Toque em um produto para ver os detalhes e pedir uma cotação.</p>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
-      <div class="cbar">
-        <p class="count" id="count" aria-live="polite"></p>
-        <div class="arrows">
-          <button type="button" class="arrow" id="prev" aria-label="Ver produtos anteriores">&#8592;</button>
-          <span class="page" id="page" aria-live="polite"></span>
-          <button type="button" class="arrow" id="next" aria-label="Ver mais produtos">&#8594;</button>
-        </div>
-      </div>
-      <div class="carousel">
-        <button type="button" class="arrow side left" id="prev2" aria-label="Ver produtos anteriores">&#8592;</button>
-        <div class="grid" id="grid"></div>
-        <button type="button" class="arrow side right" id="next2" aria-label="Ver mais produtos">&#8594;</button>
-      </div>
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="tams" id="grid"></div>
     </div>
   </section>
 
@@ -116,9 +105,16 @@
           <li><b>Atendimento a revendas</b><span>Condições especiais para mercados, distribuidores e revendedores.</span></li>
         </ul>
       </div>
-      <figure class="fphoto">
-        <img src="assets/img/fabrica.jpg" alt="Vista aérea da fábrica da Dukky Gannbas em Santana do Paraíso" loading="lazy">
-      </figure>
+      <div class="fcar">
+        <figure class="fphoto">
+          <div class="ftrilho" id="fabTrilho"><div class="fslide"><img src="assets/img/fabrica/site-1.webp" alt="Fachada da fábrica da Dukky Gannbas em Santana do Paraíso" loading="lazy" width="1080" height="1350"></div></div>
+        </figure>
+        <div class="fnav" id="fabNav" hidden>
+          <button type="button" class="arrow" id="fabAnt" aria-label="Foto anterior da fábrica">&#8592;</button>
+          <div class="fpontos" id="fabPontos"></div>
+          <button type="button" class="arrow" id="fabProx" aria-label="Próxima foto da fábrica">&#8594;</button>
+        </div>
+      </div>
     </div>
     <div class="wrap stats">
       <div><b>2018</b><span>Ano de fundação da fábrica</span></div>
@@ -200,8 +196,8 @@
 </div>
 
 <script src="assets/gl.js"></script>
-<script src="assets/produtos.js?v=9"></script>
-<script src="assets/site.js?v=11"></script>
+<script src="assets/produtos.js?v=10"></script>
+<script src="assets/site.js?v=12"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
