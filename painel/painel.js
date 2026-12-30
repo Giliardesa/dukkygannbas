@@ -199,8 +199,15 @@ function listar() {
   const saiu = todos.filter(excluido);
   $('#excluidos').hidden = !saiu.length;
   $('#listaExcluidos').replaceChildren(...saiu.map(cartaoExcluido));
-  $('#quantos').textContent = itens.length + (itens.length === 1 ? ' produto' : ' produtos') + ', em ordem alfabética';
-  $('#produtos').replaceChildren(...itens.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p)));
+  $('#quantos').textContent = itens.length + (itens.length === 1 ? ' produto' : ' produtos') + ', por gramatura e em ordem alfabética';
+  /* um grupo por gramatura, da menor para a maior, como no site */
+  const grupo = (p) => (gram && TAM.lista(p.v).includes(gram) ? gram : TAM.lista(p.v)[0] || 'Sem gramatura');
+  const grupos = [...new Set(itens.map(grupo))].sort((a, b) => TAM.valor(a) - TAM.valor(b));
+  $('#produtos').replaceChildren(...grupos.map((g) => {
+    const l = itens.filter((p) => grupo(p) === g);
+    return el('div', { className: 'gtam' }, el('div', { className: 'gcab' }, el('h2', { textContent: g }), el('span', { textContent: l.length + (l.length === 1 ? ' produto' : ' produtos') })),
+      el('div', { className: 'grade' }, ...l.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p))));
+  }));
   if (!itens.length) $('#produtos').append(el('p', { textContent: 'Nenhum produto encontrado.' }));
 }
 const tirarAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

@@ -27,7 +27,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <title>Painel de fotos · Dukky Gannbas</title>
 <link rel="icon" href="../assets/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="painel.css?v=4">
+<link rel="stylesheet" href="painel.css?v=5">
 </head>
 <body data-tela="<?= $tela ?>">
 <script type="application/json" id="cfg"><?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
@@ -86,7 +86,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
     </div>
     <label class="marca"><input id="fDest" type="checkbox"> Mostrar só os destaques</label>
     <p id="quantos" aria-live="polite"></p>
-    <div class="grade" id="produtos"></div>
+    <div id="produtos"></div>
   </section>
   <section id="excluidos" hidden>
     <h2>Produtos excluídos</h2>
@@ -130,6 +130,6 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <div id="recado" role="status" hidden></div>
 <script src="../assets/produtos.js?v=11"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><script src="painel.js?v=6"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><script src="painel.js?v=7"></script><?php endif ?>
 </body>
 </html>
