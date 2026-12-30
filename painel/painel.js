@@ -50,6 +50,17 @@ const SECOES = [
 const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e; };
 const botao = (txt, cls, onclick) => el('button', { type: 'button', className: 'bt leve ' + cls, textContent: txt, onclick });
 
+/* -------- preços: o do painel vale no lugar do da tabela do site -------- */
+const preco = (id) => window.DUKKY_PRECO(id, D.precos);
+const dinheiro = (c) => (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const DESC = window.DUKKY_COMPRA.descontoCaixa;
+const contaCaixa = (un, cx) => `Caixa com ${cx}: R$ ${dinheiro(Math.round(un * cx * (100 - DESC) / 100))}, já com ${DESC}% de desconto`;
+function linhaPreco(id) {
+  const v = preco(id);
+  if (!v.un) return el('p', { className: 'preco sem', textContent: 'Sem preço (no site: “Preço sob consulta”)' });
+  return el('p', { className: 'preco', textContent: 'R$ ' + dinheiro(v.un) }, el('small', { textContent: v.cx ? contaCaixa(v.un, v.cx) : 'Vendido só por unidade' }));
+}
+
 let tempo;
 function recado(txt) { const r = $('#recado'); r.textContent = txt; r.hidden = false; clearTimeout(tempo); tempo = setTimeout(() => (r.hidden = true), 5000); }
 async function direto(pergunta, acao, campos, ok) {
@@ -63,6 +74,8 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
   const c = el('article', { className: 'item' }, el('div', { className: 'foto' }, el('img', { src: foto, alt: '', loading: 'lazy' })), el('h3', { textContent: nome }), el('small', { textContent: sub }));
   if (trocada) c.append(el('span', { className: 'selo', textContent: 'Foto trocada' }));
   if (produto) {
+    c.append(linhaPreco(produto.id));
+    acoes.prepend(botao('Alterar preço', '', () => abrir({ titulo: 'Preço: ' + nome + ' (' + produto.v + ')', acao: 'preco', campos: alvo, preco: produto.id, semFoto: true, ok: 'Preço atualizado no site.' })));
     const dest = D.destaques.includes(produto.id);
     if (dest) c.append(el('span', { className: 'selo dest', textContent: '★ Destaque' }));
     const bd = botao(dest ? '★ Tirar do destaque' : '☆ Marcar como destaque', '', async () => {
@@ -77,7 +90,7 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
       return el('div', {}, el('img', { src: url(f), alt: '' }), b);
     })));
     acoes.append(botao('Adicionar mais uma foto', '', () => abrir({ titulo: 'Mais uma foto: ' + nome, acao: 'extra', campos: alvo, ok: 'Foto adicionada ao produto.', ...cfgFoto, dica: 'Ela aparece quando a pessoa abre os detalhes do produto.' })));
-    if (produto.novo) acoes.append(botao('Editar texto', '', () => abrir({ titulo: 'Editar produto', acao: 'produto', campos: alvo, produto: produto.novo, semFoto: true, ok: 'Produto atualizado no site.' })));
+    if (produto.novo) acoes.append(botao('Editar texto', '', () => abrir({ titulo: 'Editar produto', acao: 'produto', campos: alvo, produto: produto.novo, preco: produto.id, semFoto: true, ok: 'Produto atualizado no site.' })));
     acoes.append(botao('Excluir produto', 'perigo', () => direto('Excluir ' + nome + ' (' + produto.v + ') do site?', 'excluir', alvo, 'Produto excluído do site. Ele está em Produtos excluídos, no fim da página.')));
   }
   c.append(acoes);
@@ -195,7 +208,7 @@ function listar() {
     ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
     ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + 'cat/' + p.f + '.webp' }; }),
   ].sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v));
-  const itens = todos.filter((p) => !excluido(p) && tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)));
+  const itens = todos.filter((p) => !excluido(p) && tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)) && (!$('#fSem').checked || !preco(p.id).un));
   const saiu = todos.filter(excluido);
   $('#excluidos').hidden = !saiu.length;
   $('#listaExcluidos').replaceChildren(...saiu.map(cartaoExcluido));
@@ -324,11 +337,22 @@ function abrir(t) {
   $('#jCampos').hidden = t.acao !== 'produto';
   for (const n of ['nome', 'categoria', 'volume']) ed.elements[n].required = t.acao === 'produto';
   if (t.produto) for (const [n, k] of [['nome', 'n'], ['categoria', 'c'], ['volume', 'v'], ['descricao', 'd']]) ed.elements[n].value = t.produto[k];
+  $('#jPreco').hidden = t.acao !== 'produto' && t.acao !== 'preco';
+  if (t.preco) { const v = preco(t.preco); ed.elements.preco.value = v.un ? dinheiro(v.un) : ''; ed.elements.cx.value = v.cx || ''; }
+  conta();
   $('.escolher span').textContent = t.varias ? 'Escolher fotos' : 'Escolher foto';
   $('#salvar').disabled = !t.semFoto;
   mostrarErro($('#jErro'));
   jan.showModal();
 }
+/* mostra o valor da caixa enquanto a pessoa digita */
+function conta() {
+  let v = ed.elements.preco.value.replace(/R\$|\s/g, '');
+  if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  const un = /^\d+(\.\d{1,2})?$/.test(v) ? Math.round(v * 100) : 0, cx = +ed.elements.cx.value;
+  $('#jConta').textContent = !v ? 'Sem preço, o site mostra “Preço sob consulta”.' : !un ? '' : cx > 1 ? contaCaixa(un, cx) + '.' : 'Sem unidades por caixa, o site vende só por unidade.';
+}
+for (const n of ['preco', 'cx']) ed.elements[n].addEventListener('input', conta);
 $('#arquivo').addEventListener('change', async (e) => {
   const arq = e.target.files[0];
   if (!arq) return;
@@ -372,13 +396,14 @@ ed.addEventListener('submit', async (e) => {
     const campos = { ...alvo.campos };
     if (!alvo.semFoto) campos.foto = await arquivoFinal(pronta);
     if (alvo.acao === 'produto') for (const n of ['nome', 'categoria', 'volume', 'descricao']) campos[n] = ed.elements[n].value;
+    if (!$('#jPreco').hidden) for (const n of ['preco', 'cx']) campos[n] = ed.elements[n].value;
     D = (await enviar(alvo.acao, campos)).dados;
     listar(); jan.close(); recado(alvo.ok);
   } catch (x) { mostrarErro($('#jErro'), x.message); } finally { b.disabled = false; b.textContent = 'Salvar no site'; }
 });
 $('#novo').onclick = () => abrir({ titulo: 'Adicionar produto', acao: 'produto', campos: {}, ok: 'Produto adicionado ao site.', ...FOTO_PRODUTO });
 $('#fabNova').onclick = () => abrir({ titulo: 'Adicionar fotos da fábrica', acao: 'fab-adicionar', varias: true, ...FOTO_FABRICA, dica: 'Pode escolher várias de uma vez. ' + FOTO_FABRICA.dica });
-for (const c of ['#busca', '#fCat', '#fGram', '#fDest']) $(c).addEventListener('input', listar);
+for (const c of ['#busca', '#fCat', '#fGram', '#fDest', '#fSem']) $(c).addEventListener('input', listar);
 $('#sair').onclick = async () => { try { await enviar('sair'); } finally { location.reload(); } };
 listar();
 })();

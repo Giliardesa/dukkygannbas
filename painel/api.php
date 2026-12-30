@@ -87,10 +87,19 @@ try {
                 $i = $novo($d, id_produto());
                 if ($i === false) throw new Erro('Produto não encontrado.');
                 $d['novos'][$i] = $p + $d['novos'][$i];
+                $d['precos'][$d['novos'][$i]['id']] = preco_digitado();
                 return $d;
             }
             if (count($d['novos']) >= 200) throw new Erro('Limite de produtos atingido.');
-            $d['novos'][] = ['id' => 'novo-' . bin2hex(random_bytes(6)), 'foto' => guardar_foto($_FILES['foto'] ?? null)] + $p;
+            $id = 'novo-' . bin2hex(random_bytes(6));
+            $d['precos'][$id] = preco_digitado();
+            $d['novos'][] = ['id' => $id, 'foto' => guardar_foto($_FILES['foto'] ?? null)] + $p;
+            return $d;
+        },
+        'preco' => function (array $d) {
+            $id = id_produto();
+            if (count($d['precos']) >= 500 && !isset($d['precos'][$id])) throw new Erro('Limite de preços atingido.');
+            $d['precos'][$id] = preco_digitado();
             return $d;
         },
         // O produto sai do site, mas fica guardado: dá para voltar atrás no painel.

@@ -27,7 +27,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <title>Painel de fotos · Dukky Gannbas</title>
 <link rel="icon" href="../assets/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="painel.css?v=5">
+<link rel="stylesheet" href="painel.css?v=6">
 </head>
 <body data-tela="<?= $tela ?>">
 <script type="application/json" id="cfg"><?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
@@ -85,6 +85,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
       <label>Gramatura<select id="fGram"></select></label>
     </div>
     <label class="marca"><input id="fDest" type="checkbox"> Mostrar só os destaques</label>
+    <label class="marca"><input id="fSem" type="checkbox"> Mostrar só os produtos sem preço</label>
     <p id="quantos" aria-live="polite"></p>
     <div id="produtos"></div>
   </section>
@@ -123,13 +124,21 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
       <details class="nova"><summary>Não achou? Cadastrar outra gramatura</summary><div class="cad" data-tipo="gramatura" data-campo="volume"></div></details>
       <label>Descrição<textarea name="descricao" maxlength="400" rows="3"></textarea></label>
     </div>
+    <div id="jPreco">
+      <div class="campos">
+        <label>Preço da unidade (R$)<input name="preco" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="Ex.: 15,90"></label>
+        <label>Unidades por caixa<input name="cx" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="Ex.: 12"></label>
+      </div>
+      <p id="jConta" aria-live="polite"></p>
+    </div>
     <p class="aviso" role="alert" id="jErro" hidden></p>
     <div class="linha fim"><button class="bt" type="button" id="cancelar">Cancelar</button><button class="bt cheio" id="salvar">Salvar no site</button></div>
   </form>
 </dialog>
 <div id="recado" role="status" hidden></div>
 <script src="../assets/produtos.js?v=11"></script>
+<script src="../assets/precos.js?v=3"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><script src="painel.js?v=7"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><script src="painel.js?v=8"></script><?php endif ?>
 </body>
 </html>

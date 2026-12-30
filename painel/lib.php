@@ -8,7 +8,7 @@ define('FOTOS', PASTA . '/fotos');
 const LOCAIS_FIXOS = ['inicio', 'inicio-celular', 'qualidade'];
 const TIPOS = ['image/webp' => 'webp', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 const NOME_FOTO = '/^[a-f0-9]{24}\.(webp|jpg|png)$/D';
-const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => [], 'destaques' => [], 'excluidos' => []];
+const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => [], 'destaques' => [], 'excluidos' => [], 'precos' => []];
 
 class Erro extends RuntimeException {}
 
@@ -57,7 +57,7 @@ function alterar(string $nome, array $padrao, callable $f): array {
 
 function para_saida(array $d): array {
     $d['fabrica'] = fotos_fabrica($d);
-    foreach (['fotos', 'extras'] as $k) $d[$k] = (object) $d[$k];
+    foreach (['fotos', 'extras', 'precos'] as $k) $d[$k] = (object) $d[$k];
     return $d;
 }
 
@@ -79,6 +79,21 @@ function gramatura(string $numero, string $unidade): string {
     $v = $grande ? $n / 1000 : $n;
     $txt = rtrim(rtrim(number_format($v, 3, ',', ''), '0'), ',');
     return $txt . ' ' . ($peso ? ($grande ? 'kg' : 'g') : ($grande ? ($v < 2 ? 'litro' : 'litros') : 'ml'));
+}
+
+/** Lê o preço digitado ("15,90", "15.90" ou "R$ 1.085,43") e a quantidade por caixa. Vazio: sob consulta / só por unidade. */
+function preco_digitado(): array {
+    $v = str_replace(['R$', ' '], '', texto('preco', 20, false, 'Preço'));
+    if (str_contains($v, ',')) $v = str_replace(',', '.', str_replace('.', '', $v));
+    elseif (preg_match('/^\d{1,3}(\.\d{3})+$/D', $v)) $v = str_replace('.', '', $v);
+    if ($v !== '' && (!preg_match('/^\d{1,5}(\.\d{1,2})?$/D', $v) || (float) $v <= 0)) {
+        throw new Erro('Confira o preço. Digite assim: 15,90.');
+    }
+    $cx = texto('cx', 6, false, 'Unidades por caixa');
+    if ($cx !== '' && (!preg_match('/^\d{1,3}$/D', $cx) || (int) $cx < 2)) {
+        throw new Erro('Confira as unidades por caixa. Use um número de 2 a 999 ou deixe vazio.');
+    }
+    return ['un' => (int) round((float) $v * 100), 'cx' => (int) $cx];
 }
 
 function gramatura_escolhida(): string {

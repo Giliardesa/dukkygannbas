@@ -1,5 +1,6 @@
 /* -------- preços e quantidade por caixa: tabela de preços Dukky Gannbas 2027 --------
    'id do produto': [preço da unidade em reais, unidades por caixa]
+   O preço salvo no painel vale no lugar do que está aqui.
    Produto que não está aqui aparece como "Preço sob consulta". Sem preço na tabela: Eucalipto 1 litro,
    Lavanda Blue 5 litros, Limpa Pedras 2 litros, Sabão em Pó, Priori Cristal, Floral e Púrpura.
    Al Fayed 2 litros está como R$ 79,90 na tabela e aguarda confirmação: 'al-fayed': [79.9, 8] */
@@ -45,4 +46,10 @@ window.DUKKY_COMPRA = {
   cidade: 'Ipatinga',
   retirada: 'Rua Johann Mendel, 340',
   prazo: 'até 5 dias, de acordo com o estoque',
+};
+/* preço em vigor de um produto, em centavos: o do painel ou, sem ele, o da tabela acima. un = 0: sob consulta; cx = 0: só por unidade */
+window.DUKKY_PRECO = (id, doPainel) => {
+  const t = window.DUKKY_PRECOS[id];
+  const { un, cx } = (doPainel || {})[id] || (t ? { un: Math.round(t[0] * 100), cx: t[1] } : { un: 0, cx: 0 });
+  return { un, cx, caixa: Math.round(un * cx * (100 - window.DUKKY_COMPRA.descontoCaixa) / 100) };
 };

@@ -54,14 +54,10 @@ const fab = painel.fabrica?.length ? painel.fabrica : ['site-1', 'site-2', 'site
 }
 
 /* -------- preços: contas em centavos; a caixa sai com desconto -------- */
-const R = window.DUKKY_COMPRA, PRECOS = window.DUKKY_PRECOS;
+const R = window.DUKKY_COMPRA;
 const LIMITE = Math.round(R.entregaGratis * 100);
 const brl = (c) => 'R$ ' + (c / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-P.forEach((p) => {
-  const t = PRECOS[p.id]; if (!t) return;
-  p.un = Math.round(t[0] * 100); p.cx = t[1];
-  p.caixa = Math.round(p.un * p.cx * (100 - R.descontoCaixa) / 100);
-});
+P.forEach((p) => Object.assign(p, window.DUKKY_PRECO(p.id, painel.precos)));
 
 const FAQ = [
   ['Posso comprar os produtos online?', `Você escolhe os produtos no site, coloca no carrinho e envia o pedido pelo WhatsApp. O pagamento e os detalhes são combinados na conversa.`],
@@ -83,7 +79,7 @@ $('#chips').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="
 const cartao = (p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="preco">${p.un ? brl(p.un) : 'Preço sob consulta'}</span><span class="more">${p.un ? 'Ver e comprar' : 'Ver detalhes'}</span></button>`;
 $('#grid').innerHTML = tamanhos.map((t) => `<section class="tam" aria-label="Produtos de ${esc(t)}"><div class="tamcab"><h3>${esc(t)}</h3><span class="count"></span><div class="arrows"><button type="button" class="arrow" data-d="-1" aria-label="Ver produtos anteriores de ${esc(t)}">&#8592;</button><span class="page"></span><button type="button" class="arrow" data-d="1" aria-label="Ver mais produtos de ${esc(t)}">&#8594;</button></div></div><div class="faixa">${P.map((p, i) => (T.lista(p.v).includes(t) ? cartao(p, i) : '')).join('')}</div></section>`).join('');
 /* comprar: unidade ou caixa, quantidade e botão; usado na lista de compra e nos detalhes do produto */
-const compra = (p, onde) => (p.un ? `<div class="compra" data-id="${esc(p.id)}"><fieldset><legend class="so-leitor">Comprar por unidade ou caixa</legend><label><input type="radio" name="${onde}-${esc(p.id)}" value="un" checked><span>Unidade</span><b>${brl(p.un)}</b></label><label><input type="radio" name="${onde}-${esc(p.id)}" value="cx"><span>Caixa com ${p.cx}<em>${R.descontoCaixa}% desconto</em></span><b>${brl(p.caixa)}</b></label></fieldset><div class="acao"><div class="qtd"><button type="button" data-q="-1" aria-label="Diminuir quantidade">−</button><output aria-label="Quantidade">1</output><button type="button" data-q="1" aria-label="Aumentar quantidade">+</button></div><button type="button" class="btn solid por">Adicionar</button></div></div>`
+const compra = (p, onde) => (p.un ? `<div class="compra" data-id="${esc(p.id)}"><fieldset><legend class="so-leitor">Comprar por unidade ou caixa</legend><label><input type="radio" name="${onde}-${esc(p.id)}" value="un" checked><span>Unidade</span><b>${brl(p.un)}</b></label>${p.cx ? `<label><input type="radio" name="${onde}-${esc(p.id)}" value="cx"><span>Caixa com ${p.cx}<em>${R.descontoCaixa}% desconto</em></span><b>${brl(p.caixa)}</b></label>` : ''}</fieldset><div class="acao"><div class="qtd"><button type="button" data-q="-1" aria-label="Diminuir quantidade">−</button><output aria-label="Quantidade">1</output><button type="button" data-q="1" aria-label="Aumentar quantidade">+</button></div><button type="button" class="btn solid por">Adicionar</button></div></div>`
   : `<div class="consulta"><p>Preço sob consulta</p><a class="btn ghost" target="_blank" rel="noopener" href="${waLink('Olá! Vim pelo site e quero saber o preço do ' + p.n + ' (' + p.v + ').')}">Perguntar o preço</a></div>`);
 const loja = [...P.filter((p) => p.un), ...P.filter((p) => !p.un)];
 $('#lojaGrid').innerHTML = loja.map((p) => `<article class="item" data-c="${esc(p.c)}"><div class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="" loading="lazy"></div><div class="dados"><h3>${esc(p.n)}</h3><p class="vol">${esc(p.v)}</p>${compra(p, 'loja')}</div></article>`).join('');
@@ -190,7 +186,7 @@ const prod = (id) => P.find((p) => p.id === id && p.un);
 let itens = [], recebe = 'entrega';
 try {
   itens = JSON.parse(localStorage.getItem(GUARDA) || '[]')
-    .filter((x) => x && prod(x.id) && (x.t === 'un' || x.t === 'cx') && Number.isInteger(x.q) && x.q > 0)
+    .filter((x) => x && prod(x.id) && (x.t === 'un' || (x.t === 'cx' && prod(x.id).cx)) && Number.isInteger(x.q) && x.q > 0)
     .map((x) => ({ id: x.id, t: x.t, q: Math.min(MAX, x.q) }));
 } catch { itens = []; }
 const valor = (x) => (x.t === 'cx' ? prod(x.id).caixa : prod(x.id).un) * x.q;
