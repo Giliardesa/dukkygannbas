@@ -40,7 +40,7 @@ window.DUKKY_PRECOS = {
 };
 /* regras da compra */
 window.DUKKY_COMPRA = {
-  descontoCaixa: 3, /* % */
+  descontoCaixa: 5, /* % */
   entregaGratis: 199, /* reais; a partir deste valor */
   cidade: 'Ipatinga',
   retirada: 'Rua Johann Mendel, 340',
