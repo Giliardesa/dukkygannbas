@@ -151,7 +151,35 @@ document.querySelectorAll('.cad').forEach((cx) => {
 
 const FOTO_PRODUTO = { lado: 1400, recorte: true, dica: 'O ideal é uma foto em pé, com o produto inteiro e de frente.' };
 
+/* -------- ordem dos destaques: vale dentro de cada gramatura -------- */
+async function moverDestaque(grupo, de, para) {
+  const g = grupo.map((p) => p.id), novo = [...g];
+  novo.splice(para, 0, ...novo.splice(de, 1));
+  /* os do grupo trocam de lugar entre si; os das outras gramaturas ficam onde estavam */
+  const ordem = D.destaques.map((id) => (g.includes(id) ? novo.shift() : id));
+  const travas = document.querySelectorAll('#destaques button, #destaques select');
+  travas.forEach((x) => (x.disabled = true));
+  try { D = (await enviar('ordenar-destaques', { ordem: ordem.join(',') })).dados; recado(grupo[de].n + ' agora é o ' + (para + 1) + 'º.'); } catch (x) { recado(x.message); }
+  listarDestaques();
+}
+function listarDestaques() {
+  const itens = D.destaques.map((id) => todosProdutos().find((p) => (p.f || p.id) === id)).filter(Boolean).map((p) => ({ ...p, id: p.f || p.id }));
+  const grams = [...new Set(itens.flatMap((p) => TAM.lista(p.v)))].sort((a, b) => TAM.valor(a) - TAM.valor(b));
+  $('#destaques').replaceChildren(...grams.map((g) => {
+    const grupo = itens.filter((p) => TAM.lista(p.v).includes(g));
+    return el('div', { className: 'dq' }, el('h3', { textContent: g }), el('ol', {}, ...grupo.map((p, i) => {
+      const t = D.fotos['produto:' + p.id];
+      const pos = el('select', { onchange: () => moverDestaque(grupo, i, +pos.value) }, ...grupo.map((_, k) => el('option', { value: k, textContent: (k + 1) + 'º', selected: k === i })));
+      pos.setAttribute('aria-label', 'Posição de ' + p.n);
+      const seta = (txt, nome, para) => { const b = botao(txt, 'seta', () => moverDestaque(grupo, i, para)); b.disabled = para < 0 || para >= grupo.length; b.setAttribute('aria-label', nome + ' ' + p.n); return b; };
+      return el('li', {}, pos, el('img', { src: p.foto ? url(p.foto) : t ? url(t) : IMG + 'cat/' + p.id + '.webp', alt: '' }), el('b', { textContent: p.n }), seta('↑', 'Subir', i - 1), seta('↓', 'Descer', i + 1));
+    })));
+  }));
+  if (!grams.length) $('#destaques').append(el('p', { textContent: 'Nenhum destaque ainda. Na lista abaixo, toque em “Marcar como destaque” no produto que quiser.' }));
+}
+
 function listar() {
+  listarDestaques();
   $('#secoes').replaceChildren(...SECOES.map((s) => cartao(s.n, s.dica, D.fotos[s.local] ? url(D.fotos[s.local]) : IMG + s.o, !!D.fotos[s.local], { local: s.local }, s)));
   $('#fabrica').replaceChildren(...D.fabrica.map(cartaoFabrica));
   listarCadastros();

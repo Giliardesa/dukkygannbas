@@ -104,11 +104,22 @@ try {
         },
         'destacar' => function (array $d) {
             $id = id_produto();
-            $l = array_values(array_diff($d['destaques'], [$id]));
-            if (($_POST['ligar'] ?? '') === '1') {
+            $l = $d['destaques'];
+            if (($_POST['ligar'] ?? '') !== '1') {
+                $l = array_values(array_diff($l, [$id]));
+            } elseif (!in_array($id, $l, true)) {
                 if (count($l) >= 300) throw new Erro('Limite de destaques atingido.');
                 $l[] = $id;
             }
+            $d['destaques'] = $l;
+            return $d;
+        },
+        'ordenar-destaques' => function (array $d) {
+            $l = explode(',', (string) ($_POST['ordem'] ?? ''));
+            [$a, $b] = [$l, $d['destaques']];
+            sort($a);
+            sort($b);
+            if ($a !== $b) throw new Erro('Os destaques mudaram em outra tela. Recarregue a página.');
             $d['destaques'] = $l;
             return $d;
         },

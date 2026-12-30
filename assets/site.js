@@ -69,10 +69,11 @@ const FAQ = [
 
 /* -------- monta as seções -------- */
 const cats = ['Todos', ...new Set(P.map((p) => p.c))];
-/* catálogo: uma fileira por gramatura, da menor para a maior; dentro dela, primeiro os destaques marcados no painel e depois os demais, cada grupo em ordem alfabética */
+/* catálogo: uma fileira por gramatura, da menor para a maior; dentro dela, primeiro os destaques, na ordem definida no painel, e depois os demais em ordem alfabética */
 const T = window.DUKKY_TAMANHOS;
-const destaque = new Set(painel.destaques || []);
-P.sort((a, b) => destaque.has(b.id) - destaque.has(a.id) || a.n.localeCompare(b.n, 'pt-BR', { sensitivity: 'base' }));
+const destaques = painel.destaques || [];
+const posicao = (p) => { const i = destaques.indexOf(p.id); return i < 0 ? destaques.length : i; };
+P.sort((a, b) => posicao(a) - posicao(b) || a.n.localeCompare(b.n, 'pt-BR', { sensitivity: 'base' }));
 const tamanhos = [...new Set(P.flatMap((p) => T.lista(p.v)))].sort((a, b) => T.valor(a) - T.valor(b));
 $('#chips').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 const cartao = (p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`;
