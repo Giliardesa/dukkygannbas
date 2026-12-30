@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dukky Gannbas · Produtos de limpeza</title>
-<meta name="claude:search" content="Site da Dukky Gannbas, fabricante mineira de produtos de limpeza em Santana do Paraíso (MG). Início com a linha completa de produtos sobre um espelho d'água animado, seção de qualidade, catálogo com filtro por categoria, fábrica, kits, dúvidas e contato pelo WhatsApp.">
+<meta name="claude:search" content="Site da Dukky Gannbas, fabricante mineira de produtos de limpeza em Santana do Paraíso (MG). Início com a linha completa de produtos sobre um espelho d'água animado, seção de qualidade, catálogo com filtro por categoria, fábrica, compra com carrinho e pedido pelo WhatsApp, dúvidas e contato pelo WhatsApp.">
 <meta name="description" content="Dukky Gannbas: fabricante de produtos de limpeza em Santana do Paraíso, Vale do Aço (MG). Linha completa para casa, comércio e revenda.">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 </head>
 <body>
 
@@ -23,11 +23,12 @@
       <a href="#produtos">Produtos</a>
       <a href="#qualidade">Qualidade</a>
       <a href="#fabrica">A fábrica</a>
-      <a href="#kits">Kits</a>
+      <a href="#comprar">Comprar</a>
       <a href="#duvidas">Dúvidas</a>
       <a href="#contato">Contato</a>
     </nav>
     <a class="btn wa js-wa" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg><span>WhatsApp</span></a>
+    <button type="button" id="abrirCarrinho" class="btn ghost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM1 2v2h2.2l3.6 7.6-1.4 2.5C4.7 15.4 5.600 17 7 17h12v-2H7.400l1.100-2h7.500c.7 0 1.400-.4 1.700-1L21.600 5a1 1 0 0 0-.9-1.500H5.200L4.300 2H1Z"/></svg><span>Carrinho</span><i id="navQtd" hidden>0</i></button>
     <button id="menuBtn" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i><i></i><span>Menu</span></button>
   </div>
 </header>
@@ -83,7 +84,7 @@
       <div class="sec-head">
         <p class="kicker">Catálogo</p>
         <h2>Nossos produtos</h2>
-        <p class="lead">Escolha uma categoria ou veja todos. Os produtos estão separados por tamanho, do menor para o maior. Toque em um produto para ver os detalhes e pedir uma cotação.</p>
+        <p class="lead">Escolha uma categoria ou veja todos. Os produtos estão separados por tamanho, do menor para o maior. Toque em um produto para ver os detalhes e comprar.</p>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
       <p class="count" id="count" aria-live="polite"></p>
@@ -130,15 +131,23 @@
     </div>
   </section>
 
-  <!-- KITS -->
-  <section id="kits" class="kits">
+  <!-- COMPRAR: lista com preços; o pedido segue pelo WhatsApp -->
+  <section id="comprar" class="shop">
     <div class="wrap">
       <div class="sec-head">
-        <p class="kicker">Para abastecer de uma vez</p>
-        <h2>Kits para cada rotina</h2>
-        <p class="lead">Combinações prontas. Fale com a gente e montamos o kit ideal para você.</p>
+        <p class="kicker">Comprar</p>
+        <h2>Monte o seu pedido</h2>
+        <p class="lead">Escolha os produtos, coloque no carrinho e envie o pedido pelo WhatsApp. O pagamento e os detalhes são combinados na conversa.</p>
       </div>
-      <div class="kit-grid" id="kitGrid"></div>
+      <ul class="regras">
+        <li><b>A partir de R$&nbsp;199</b><span>Entrega grátis dentro da cidade de Ipatinga.</span></li>
+        <li><b>Abaixo de R$&nbsp;199</b><span>Retirada na Rua Johann Mendel, 340.</span></li>
+        <li><b>Caixa fechada</b><span>3% de desconto no valor da caixa.</span></li>
+        <li><b>Prazo de até 5 dias</b><span>Para entrega ou retirada, de acordo com o estoque.</span></li>
+      </ul>
+      <div class="chips" id="lojaChips" role="group" aria-label="Filtrar produtos para comprar por categoria"></div>
+      <div class="loja" id="lojaGrid"></div>
+      <button type="button" class="btn ghost mais" id="lojaMais" hidden></button>
     </div>
   </section>
 
@@ -193,17 +202,45 @@
 
 <a class="fab js-wa" href="#" aria-label="Falar no WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg></a>
 
+<button type="button" id="barra" hidden><span>Ver carrinho</span><b id="barraTotal"></b></button>
+<p id="cAviso" class="so-leitor" role="status"></p>
+
+<dialog id="carrinho" aria-labelledby="cTitulo">
+  <div class="cbox">
+    <div class="ctopo"><h2 id="cTitulo">Seu carrinho</h2><button type="button" id="cFechar" aria-label="Fechar carrinho">×</button></div>
+    <div id="cVazio"><p>O seu carrinho está vazio.</p><button type="button" class="btn solid" id="cVoltar">Escolher produtos</button></div>
+    <div id="cCheio" hidden>
+      <ul id="cItens"></ul>
+      <div class="clinks"><button type="button" id="cMais">Adicionar mais produtos</button><button type="button" id="cLimpar">Esvaziar carrinho</button></div>
+      <p id="cFalta"></p>
+      <p id="cRetira"><b>Retirada:</b> pedidos abaixo de R$ 199,00 são retirados na Rua Johann Mendel, 340.</p>
+      <fieldset id="cRecebe" hidden>
+        <legend>Como você quer receber?</legend>
+        <label><input type="radio" name="recebe" value="entrega" checked><span>Entrega grátis em Ipatinga</span></label>
+        <label><input type="radio" name="recebe" value="retirada"><span>Retirar na Rua Johann Mendel, 340</span></label>
+        <label><input type="radio" name="recebe" value="fora"><span>Moro em outra cidade, quero combinar</span></label>
+      </fieldset>
+      <p class="prazo">A entrega ou a retirada pode levar até 5 dias, de acordo com o estoque.</p>
+      <label class="cnome">Seu nome<input id="cNome" autocomplete="name"></label>
+      <p class="ctotal"><span>Total</span><b id="cTotal"></b></p>
+      <a class="btn wa" id="cEnviar" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+      <p class="nota">Nada é cobrado no site. O pagamento é combinado no WhatsApp.</p>
+    </div>
+  </div>
+</dialog>
+
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mName">
   <div class="mbox">
     <button id="mClose" aria-label="Fechar">×</button>
     <div class="mimg"><img id="mImg" alt=""><div id="mMais" hidden></div></div>
-    <div class="mtxt"><p class="kicker" id="mCat"></p><h3 id="mName"></h3><p class="vol" id="mVol"></p><p id="mDesc"></p><a class="btn wa" id="mWa" href="#">Pedir cotação pelo WhatsApp</a></div>
+    <div class="mtxt"><p class="kicker" id="mCat"></p><h3 id="mName"></h3><p class="vol" id="mVol"></p><p id="mDesc"></p><div id="mCompra"></div><a class="btn wa" id="mWa" href="#">Pedir cotação pelo WhatsApp</a></div>
   </div>
 </div>
 
 <script src="assets/gl.js"></script>
 <script src="assets/produtos.js?v=11"></script>
-<script src="assets/site.js?v=16"></script>
+<script src="assets/precos.js?v=1"></script>
+<script src="assets/site.js?v=17"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

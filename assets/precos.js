@@ -1,0 +1,48 @@
+/* -------- preços e quantidade por caixa: tabela de preços Dukky Gannbas 2027 --------
+   'id do produto': [preço da unidade em reais, unidades por caixa]
+   Produto que não está aqui aparece como "Preço sob consulta". Sem preço na tabela: Eucalipto 1 litro,
+   Lavanda Blue 5 litros, Limpa Pedras 2 litros, Sabão em Pó, Priori Cristal, Floral e Púrpura.
+   Al Fayed 2 litros está como R$ 79,90 na tabela e aguarda confirmação: 'al-fayed': [79.9, 8] */
+window.DUKKY_PRECOS = {
+  'angelus': [25.9, 12],
+  'flor-borboletas': [25.9, 12],
+  'iconico': [25.9, 12],
+  'magnatta-500': [64.9, 12],
+  'magnatta': [111.9, 10],
+  'neutro-1l': [10.9, 12],
+  'ayda-holl': [8.9, 12],
+  'pinho-brix': [8.9, 12],
+  'alpha-x': [15.9, 12],
+  'woohoo': [10.9, 12],
+  'trix': [11.9, 12],
+  'autochamps': [15.9, 12],
+  'lama-negra': [11.9, 12],
+  'pinho-plus-1l': [17.9, 12],
+  'amaciante': [9.9, 8],
+  'extrai-2l': [14.9, 8],
+  'neutro-2l': [11.9, 8],
+  'alva-2l': [8.9, 8],
+  'flor-do-nilo-2l': [8.9, 8],
+  'rosas-2l': [8.9, 8],
+  'novo-39d7cfd737e6': [8.9, 8], /* Lavanda Blue 2 litros, cadastrado pelo painel */
+  'eucalipto-2l': [11.9, 8],
+  'pinho-plus': [31.9, 8],
+  'pinho-gel': [15.9, 8],
+  'eucalipto-gel': [17.9, 8],
+  'tomket': [21.9, 8],
+  'agua-sanitaria': [15.9, 4],
+  'extrai-5l': [25.9, 4],
+  'neutro-5l': [25.9, 4],
+  'limpa-pedras-5l': [49.9, 4],
+  'alva-5l': [16.9, 4],
+  'flor-do-nilo': [16.9, 4],
+  'rosas': [16.9, 4],
+};
+/* regras da compra */
+window.DUKKY_COMPRA = {
+  descontoCaixa: 3, /* % */
+  entregaGratis: 199, /* reais; a partir deste valor */
+  cidade: 'Ipatinga',
+  retirada: 'Rua Johann Mendel, 340',
+  prazo: 'até 5 dias, de acordo com o estoque',
+};
