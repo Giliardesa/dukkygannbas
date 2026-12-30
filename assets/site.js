@@ -17,10 +17,11 @@ const V = '?v=7';
 /* catálogo: foto com fundo; kits e início: produto recortado, sem fundo */
 const foto = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + 'cat/' + f + '.webp' + V);
 const recorte = (f) => (fotos['produto:' + f] ? enviada(fotos['produto:' + f]) : I + f + '.webp' + V);
+const fora = new Set(painel.excluidos || []);
 const P = [
   ...window.DUKKY_PRODUTOS.map((p) => ({ ...p, id: p.f, img: foto(p.f), cena: !fotos['produto:' + p.f] })),
   ...(painel.novos || []).map((p) => ({ ...p, img: enviada(p.foto) })),
-];
+].filter((p) => !fora.has(p.id));
 if (fotos.qualidade) {
   const im = $('.qphoto img');
   /* o quadro acompanha o formato da foto enviada, para não cortar */
@@ -78,7 +79,7 @@ const tamanhos = [...new Set(P.flatMap((p) => T.lista(p.v)))].sort((a, b) => T.v
 $('#chips').innerHTML = cats.map((c, i) => `<button type="button" aria-pressed="${i === 0}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
 const cartao = (p, i) => `<button type="button" class="card" data-i="${i}" data-c="${esc(p.c)}"><span class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${esc(p.v)}</small><span class="more">Ver detalhes</span></button>`;
 $('#grid').innerHTML = tamanhos.map((t) => `<section class="tam" aria-label="Produtos de ${esc(t)}"><div class="tamcab"><h3>${esc(t)}</h3><span class="count"></span><div class="arrows"><button type="button" class="arrow" data-d="-1" aria-label="Ver produtos anteriores de ${esc(t)}">&#8592;</button><span class="page"></span><button type="button" class="arrow" data-d="1" aria-label="Ver mais produtos de ${esc(t)}">&#8594;</button></div></div><div class="faixa">${P.map((p, i) => (T.lista(p.v).includes(t) ? cartao(p, i) : '')).join('')}</div></section>`).join('');
-$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.map((f, j) => `<img src="${recorte(f)}"${fotos['produto:' + f] ? ` data-f="${f}"` : ''} alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
+$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><div class="grp">${k.imgs.filter((f) => !fora.has(f)).map((f, j) => `<img src="${recorte(f)}"${fotos['produto:' + f] ? ` data-f="${f}"` : ''} alt="" loading="lazy" style="--h:${j === 1 ? 100 : 84}%">`).join('')}</div><h3>${esc(k.n)}</h3><p>${esc(k.p)} Montamos a composição com você.</p><a class="btn wa" href="${waLink('Olá! Quero saber mais sobre o ' + k.n + ' da Dukky Gannbas.')}">Montar meu kit</a></article>`).join('');
 /* foto enviada pelo painel com fundo: preenche o quadro no catálogo, e nos kits vale o recorte do site */
 const temFundo = (im) => {
   const c = document.createElement('canvas'); c.width = c.height = 24;

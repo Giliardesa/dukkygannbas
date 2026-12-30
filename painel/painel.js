@@ -77,12 +77,18 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
       return el('div', {}, el('img', { src: url(f), alt: '' }), b);
     })));
     acoes.append(botao('Adicionar mais uma foto', '', () => abrir({ titulo: 'Mais uma foto: ' + nome, acao: 'extra', campos: alvo, ok: 'Foto adicionada ao produto.', ...cfgFoto, dica: 'Ela aparece quando a pessoa abre os detalhes do produto.' })));
-    if (produto.novo) acoes.append(
-      botao('Editar texto', '', () => abrir({ titulo: 'Editar produto', acao: 'produto', campos: alvo, produto: produto.novo, semFoto: true, ok: 'Produto atualizado no site.' })),
-      botao('Excluir produto', 'perigo', () => direto('Excluir ' + nome + ' do site?', 'excluir', alvo, 'Produto excluído do site.')));
+    if (produto.novo) acoes.append(botao('Editar texto', '', () => abrir({ titulo: 'Editar produto', acao: 'produto', campos: alvo, produto: produto.novo, semFoto: true, ok: 'Produto atualizado no site.' })));
+    acoes.append(botao('Excluir produto', 'perigo', () => direto('Excluir ' + nome + ' (' + produto.v + ') do site?', 'excluir', alvo, 'Produto excluído do site. Ele está em Produtos excluídos, no fim da página.')));
   }
   c.append(acoes);
   return c;
+}
+function cartaoExcluido(p) {
+  return el('article', { className: 'item' }, el('div', { className: 'foto' }, el('img', { src: p.img, alt: '', loading: 'lazy' })), el('h3', { textContent: p.n }), el('small', { textContent: p.c + ' · ' + p.v }),
+    el('div', { className: 'acoes' }, botao('Voltar ao site', '', async (e) => {
+      e.target.disabled = true;
+      try { D = (await enviar('restaurar', { id: p.id })).dados; listar(); recado(p.n + ' voltou ao site.'); } catch (x) { e.target.disabled = false; recado(x.message); }
+    })));
 }
 const FOTO_FABRICA = { lado: 1600, dica: 'Use foto em pé, de 1080 x 1350 px. Em outro formato, ela aparece inteira, com as sobras desfocadas.' };
 function cartaoFabrica(f, i, todas) {
@@ -99,7 +105,8 @@ function cartaoFabrica(f, i, todas) {
 
 /* -------- categorias e gramaturas -------- */
 const TAM = window.DUKKY_TAMANHOS;
-const todosProdutos = () => [...BASE, ...D.novos];
+const excluido = (p) => D.excluidos.includes(p.f || p.id);
+const todosProdutos = () => [...BASE, ...D.novos].filter((p) => !excluido(p));
 const alfabetica = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' });
 const usadas = (tipo) => new Set(todosProdutos().flatMap((p) => (tipo === 'categoria' ? [p.c] : TAM.lista(p.v))));
 const opcoes = (tipo) => (tipo === 'categoria'
@@ -184,11 +191,14 @@ function listar() {
   $('#fabrica').replaceChildren(...D.fabrica.map(cartaoFabrica));
   listarCadastros();
   const q = tirarAcento($('#busca').value), cat = $('#fCat').value, gram = $('#fGram').value;
-  const itens = [
+  const todos = [
     ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
     ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + 'cat/' + p.f + '.webp' }; }),
-  ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)))
-    .sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v));
+  ].sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v));
+  const itens = todos.filter((p) => !excluido(p) && tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)));
+  const saiu = todos.filter(excluido);
+  $('#excluidos').hidden = !saiu.length;
+  $('#listaExcluidos').replaceChildren(...saiu.map(cartaoExcluido));
   $('#quantos').textContent = itens.length + (itens.length === 1 ? ' produto' : ' produtos') + ', em ordem alfabética';
   $('#produtos').replaceChildren(...itens.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p)));
   if (!itens.length) $('#produtos').append(el('p', { textContent: 'Nenhum produto encontrado.' }));

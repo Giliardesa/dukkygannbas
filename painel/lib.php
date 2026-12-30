@@ -8,7 +8,7 @@ define('FOTOS', PASTA . '/fotos');
 const LOCAIS_FIXOS = ['inicio', 'inicio-celular', 'qualidade'];
 const TIPOS = ['image/webp' => 'webp', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 const NOME_FOTO = '/^[a-f0-9]{24}\.(webp|jpg|png)$/D';
-const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => [], 'destaques' => []];
+const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => [], 'destaques' => [], 'excluidos' => []];
 
 class Erro extends RuntimeException {}
 

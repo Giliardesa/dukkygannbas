@@ -88,6 +88,11 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
     <p id="quantos" aria-live="polite"></p>
     <div class="grade" id="produtos"></div>
   </section>
+  <section id="excluidos" hidden>
+    <h2>Produtos excluídos</h2>
+    <p>Não aparecem no site. Se mudar de ideia, toque em “Voltar ao site”.</p>
+    <div class="grade" id="listaExcluidos"></div>
+  </section>
   <section id="cadastros">
     <h2>Categorias e gramaturas</h2>
     <p>São as opções que aparecem no cadastro do produto. Só dá para apagar as que você criou e que nenhum produto usa.</p>
@@ -125,6 +130,6 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <div id="recado" role="status" hidden></div>
 <script src="../assets/produtos.js?v=11"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><script src="painel.js?v=5"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><script src="painel.js?v=6"></script><?php endif ?>
 </body>
 </html>

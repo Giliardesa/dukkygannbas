@@ -93,13 +93,16 @@ try {
             $d['novos'][] = ['id' => 'novo-' . bin2hex(random_bytes(6)), 'foto' => guardar_foto($_FILES['foto'] ?? null)] + $p;
             return $d;
         },
-        'excluir' => function (array $d) use ($novo) {
+        // O produto sai do site, mas fica guardado: dá para voltar atrás no painel.
+        'excluir' => function (array $d) {
             $id = id_produto();
-            $i = $novo($d, $id);
-            if ($i === false) throw new Erro('Produto não encontrado.');
-            array_splice($d['novos'], $i, 1);
-            unset($d['extras'][$id]);
+            if (count($d['excluidos']) >= 500) throw new Erro('Limite de produtos excluídos atingido.');
+            $d['excluidos'] = array_values(array_unique([...$d['excluidos'], $id]));
             $d['destaques'] = array_values(array_diff($d['destaques'], [$id]));
+            return $d;
+        },
+        'restaurar' => function (array $d) {
+            $d['excluidos'] = array_values(array_diff($d['excluidos'], [id_produto()]));
             return $d;
         },
         'destacar' => function (array $d) {
@@ -161,7 +164,7 @@ try {
         'descadastrar' => function (array $d) {
             [$lista, $campo] = ($_POST['tipo'] ?? '') === 'categoria' ? ['categorias', 'c'] : ['gramaturas', 'v'];
             $v = (string) ($_POST['valor'] ?? '');
-            if (in_array($v, array_column($d['novos'], $campo), true)) throw new Erro('Há produtos usando este cadastro.');
+            if (in_array($v, array_column($d['novos'], $campo), true)) throw new Erro('Há produtos usando este cadastro, no site ou entre os excluídos.');
             $d[$lista] = array_values(array_diff($d[$lista], [$v]));
             return $d;
         },
