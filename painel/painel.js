@@ -63,6 +63,13 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
   const c = el('article', { className: 'item' }, el('div', { className: 'foto' }, el('img', { src: foto, alt: '', loading: 'lazy' })), el('h3', { textContent: nome }), el('small', { textContent: sub }));
   if (trocada) c.append(el('span', { className: 'selo', textContent: 'Foto trocada' }));
   if (produto) {
+    const dest = D.destaques.includes(produto.id);
+    if (dest) c.append(el('span', { className: 'selo dest', textContent: '★ Destaque' }));
+    const bd = botao(dest ? '★ Tirar do destaque' : '☆ Marcar como destaque', '', async () => {
+      bd.disabled = true;
+      try { D = (await enviar('destacar', { ...alvo, ligar: dest ? '' : '1' })).dados; listar(); recado(nome + (dest ? ' saiu dos destaques.' : ' agora é destaque no site.')); } catch (x) { bd.disabled = false; recado(x.message); }
+    });
+    acoes.prepend(bd);
     const ex = D.extras[produto.id] || [];
     if (ex.length) c.append(el('div', { className: 'mini' }, ...ex.map((f) => {
       const b = el('button', { type: 'button', textContent: '×', onclick: () => direto('Tirar esta foto de ' + nome + '?', 'tirar-extra', { id: produto.id, foto: f }, 'Foto retirada do site.') });
@@ -152,7 +159,7 @@ function listar() {
   const itens = [
     ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
     ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + 'cat/' + p.f + '.webp' }; }),
-  ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)))
+  ].filter((p) => tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)))
     .sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v));
   $('#quantos').textContent = itens.length + (itens.length === 1 ? ' produto' : ' produtos') + ', em ordem alfabética';
   $('#produtos').replaceChildren(...itens.map((p) => cartao(p.n, p.c + ' · ' + p.v, p.img, p.trocada, { id: p.id }, FOTO_PRODUTO, p)));
@@ -326,7 +333,7 @@ ed.addEventListener('submit', async (e) => {
 });
 $('#novo').onclick = () => abrir({ titulo: 'Adicionar produto', acao: 'produto', campos: {}, ok: 'Produto adicionado ao site.', ...FOTO_PRODUTO });
 $('#fabNova').onclick = () => abrir({ titulo: 'Adicionar fotos da fábrica', acao: 'fab-adicionar', varias: true, ...FOTO_FABRICA, dica: 'Pode escolher várias de uma vez. ' + FOTO_FABRICA.dica });
-for (const c of ['#busca', '#fCat', '#fGram']) $(c).addEventListener('input', listar);
+for (const c of ['#busca', '#fCat', '#fGram', '#fDest']) $(c).addEventListener('input', listar);
 $('#sair').onclick = async () => { try { await enviar('sair'); } finally { location.reload(); } };
 listar();
 })();

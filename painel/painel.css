@@ -30,6 +30,7 @@ section:last-child{padding-bottom:70px}
 .item small{color:var(--mute);font-size:15px}
 .item .acoes{display:grid;gap:8px;margin-top:auto;padding-top:14px}
 .selo{font-size:14px;font-weight:700;color:var(--blue)}
+.selo.dest{color:#8a5a00}
 .mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mini div{position:relative;width:64px;height:64px;background:#e9eff2;border-radius:10px}
 .mini img{width:64px;height:64px;object-fit:contain;padding:4px}

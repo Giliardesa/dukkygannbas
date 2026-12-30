@@ -27,7 +27,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <title>Painel de fotos · Dukky Gannbas</title>
 <link rel="icon" href="../assets/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="painel.css?v=2">
+<link rel="stylesheet" href="painel.css?v=3">
 </head>
 <body data-tela="<?= $tela ?>">
 <script type="application/json" id="cfg"><?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
@@ -79,6 +79,8 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
       <label>Categoria<select id="fCat"></select></label>
       <label>Gramatura<select id="fGram"></select></label>
     </div>
+    <label class="marca"><input id="fDest" type="checkbox"> Mostrar só os destaques</label>
+    <p>Os produtos marcados como destaque aparecem primeiro no site, na fileira da gramatura deles.</p>
     <p id="quantos" aria-live="polite"></p>
     <div class="grade" id="produtos"></div>
   </section>
@@ -119,6 +121,6 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <div id="recado" role="status" hidden></div>
 <script src="../assets/produtos.js?v=11"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><script src="painel.js?v=3"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><script src="painel.js?v=4"></script><?php endif ?>
 </body>
 </html>

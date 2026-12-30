@@ -99,6 +99,17 @@ try {
             if ($i === false) throw new Erro('Produto não encontrado.');
             array_splice($d['novos'], $i, 1);
             unset($d['extras'][$id]);
+            $d['destaques'] = array_values(array_diff($d['destaques'], [$id]));
+            return $d;
+        },
+        'destacar' => function (array $d) {
+            $id = id_produto();
+            $l = array_values(array_diff($d['destaques'], [$id]));
+            if (($_POST['ligar'] ?? '') === '1') {
+                if (count($l) >= 300) throw new Erro('Limite de destaques atingido.');
+                $l[] = $id;
+            }
+            $d['destaques'] = $l;
             return $d;
         },
         'fab-adicionar' => function (array $d) {
