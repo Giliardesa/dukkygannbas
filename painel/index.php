@@ -24,16 +24,16 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel de fotos · Dukky Gannbas</title>
+<title>Painel do site · Dukky Gannbas</title>
 <link rel="icon" href="../assets/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="painel.css?v=6">
+<link rel="stylesheet" href="painel.css?v=7">
 </head>
 <body data-tela="<?= $tela ?>">
 <script type="application/json" id="cfg"><?= json_encode($cfg, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <header class="topo"><div class="larg">
   <img src="../assets/logo.svg" alt="Dukky Gannbas" width="140" height="40">
-  <strong>Painel de fotos</strong>
+  <strong>Painel do site</strong>
 <?php if ($tela === 'painel'): ?>
   <a class="bt" href="../" target="_blank" rel="noopener">Ver o site</a>
   <button class="bt" id="sair" type="button">Sair</button>
@@ -62,6 +62,8 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 </main>
 <?php else: ?>
 <main class="larg">
+  <div class="abas" role="group" aria-label="Partes do painel"><button type="button" data-aba="" aria-pressed="true">Produtos e fotos</button><button type="button" data-aba="relatorios" aria-pressed="false">Relatórios</button></div>
+  <div id="abaSite">
   <section>
     <h1>Fotos das seções</h1>
     <p>Toque em “Trocar foto” para escolher outra. A mudança aparece no site assim que você salvar.</p>
@@ -86,6 +88,7 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
     </div>
     <label class="marca"><input id="fDest" type="checkbox"> Mostrar só os destaques</label>
     <label class="marca"><input id="fSem" type="checkbox"> Mostrar só os produtos sem preço</label>
+    <label class="marca"><input id="fOculto" type="checkbox"> Mostrar só os ocultos</label>
     <p id="quantos" aria-live="polite"></p>
     <div id="produtos"></div>
   </section>
@@ -102,6 +105,20 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
       <div class="quadro"><h3>Gramaturas</h3><ul id="listaGram"></ul><div class="cad" data-tipo="gramatura"></div></div>
     </div>
   </section>
+  </div>
+  <div id="abaRel" hidden>
+  <section>
+    <div class="linha"><h1>Relatório de produtos</h1><button class="bt cheio" id="baixarProdutos" type="button">Baixar em Excel</button></div>
+    <p>Todos os produtos, com categoria, gramatura, preços, unidades por caixa e situação no site.</p>
+  </section>
+  <section>
+    <div class="linha"><h2>Relatório de pedidos</h2><button class="bt cheio" id="baixarPedidos" type="button" disabled>Baixar em Excel</button></div>
+    <p>Pedidos em que o cliente tocou em “Enviar pedido pelo WhatsApp”. Isso não garante que a venda foi fechada: confira pelo número do pedido na conversa.</p>
+    <div class="filtros datas"><label>De<input id="pedDe" type="date"></label><label>Até<input id="pedAte" type="date"></label></div>
+    <p id="pedResumo" aria-live="polite"></p>
+    <div id="pedLista"></div>
+  </section>
+  </div>
 </main>
 
 <dialog id="janela">
@@ -139,6 +156,6 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 <script src="../assets/produtos.js?v=11"></script>
 <script src="../assets/precos.js?v=3"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><script src="painel.js?v=8"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><?php if ($tela === 'painel'): ?><script src="relatorios.js?v=1"></script><?php endif ?><script src="painel.js?v=9"></script><?php endif ?>
 </body>
 </html>

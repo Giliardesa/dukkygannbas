@@ -44,6 +44,18 @@ section:last-child{padding-bottom:70px}
 .item .preco.sem{color:#8a5a00}
 #jPreco .campos{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}
 #jConta{min-height:1.55em}
+.item.oculto .foto img{opacity:.35}
+.selo.fora{color:var(--red)}
+.abas{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.abas button{min-height:52px;padding:0 22px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:700 17px var(--sans);cursor:pointer}
+.abas button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filtros.datas{grid-template-columns:repeat(2,minmax(0,220px))}
+#pedResumo{margin:18px 0 14px;font-weight:700;color:var(--ink)}
+.ped{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:10px;padding:0 18px}
+.ped summary{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;min-height:56px;padding:10px 0;cursor:pointer}
+.ped summary b:last-child{margin-left:auto}
+.ped ul{margin:8px 0 14px;padding-left:22px}
+.ped .bt{margin-bottom:16px}
 .gtam{margin-top:34px}
 .gcab{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--line);padding-bottom:10px}
 .gcab h2{font-size:24px}

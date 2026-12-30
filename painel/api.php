@@ -51,6 +51,37 @@ try {
         responder(['ok' => true]);
     }
 
+    if ($acao === 'pedidos') {
+        $fuso = new DateTimeZone('America/Sao_Paulo');
+        $data = function (string $campo) use ($fuso): DateTimeImmutable {
+            $v = (string) ($_POST[$campo] ?? '');
+            $d = DateTimeImmutable::createFromFormat('!Y-m-d', $v, $fuso);
+            if (!$d || $d->format('Y-m-d') !== $v) throw new Erro('Escolha as duas datas.');
+            return $d;
+        };
+        [$de, $ate] = [$data('de'), $data('ate')->modify('+1 day')];
+        if ($de >= $ate) throw new Erro('A data inicial precisa vir antes da final.');
+        if ($de->modify('+5 years') < $ate) throw new Erro('Escolha um período de até 5 anos.');
+        $l = [];
+        for ($m = $de->modify('first day of this month'); $m < $ate; $m = $m->modify('+1 month')) {
+            foreach (ler_json(arquivo_pedidos($m), []) as $c => $p) {
+                if ($p['t'] >= $de->getTimestamp() && $p['t'] < $ate->getTimestamp()) $l[] = ['c' => (string) $c] + $p;
+            }
+        }
+        usort($l, fn($a, $b) => $b['t'] <=> $a['t']);
+        responder(['ok' => true, 'pedidos' => $l]);
+    }
+    if ($acao === 'apagar-pedido') {
+        $c = (string) ($_POST['codigo'] ?? '');
+        $quando = (new DateTimeImmutable('@' . (int) ($_POST['quando'] ?? 0)))->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+        alterar(arquivo_pedidos($quando), [], function (array $l) use ($c) {
+            if (!isset($l[$c])) throw new Erro('Pedido não encontrado. Recarregue a página.');
+            unset($l[$c]);
+            return $l;
+        });
+        responder(['ok' => true]);
+    }
+
     $novo = fn(array $d, string $id) => array_search($id, array_column($d['novos'], 'id'), true);
     $cadastrado = null;
     $mudar = match ($acao) {
@@ -108,6 +139,16 @@ try {
             if (count($d['excluidos']) >= 500) throw new Erro('Limite de produtos excluídos atingido.');
             $d['excluidos'] = array_values(array_unique([...$d['excluidos'], $id]));
             $d['destaques'] = array_values(array_diff($d['destaques'], [$id]));
+            $d['ocultos'] = array_values(array_diff($d['ocultos'], [$id]));
+            return $d;
+        },
+        // Oculto: some do site, mas continua na lista do painel, com preço, fotos e destaque.
+        'ocultar' => function (array $d) {
+            $id = id_produto();
+            $l = array_values(array_diff($d['ocultos'], [$id]));
+            if (($_POST['ligar'] ?? '') === '1') $l[] = $id;
+            if (count($l) > 500) throw new Erro('Limite de produtos ocultos atingido.');
+            $d['ocultos'] = $l;
             return $d;
         },
         'restaurar' => function (array $d) {

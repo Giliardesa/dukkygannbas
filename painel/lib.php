@@ -8,9 +8,36 @@ define('FOTOS', PASTA . '/fotos');
 const LOCAIS_FIXOS = ['inicio', 'inicio-celular', 'qualidade'];
 const TIPOS = ['image/webp' => 'webp', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 const NOME_FOTO = '/^[a-f0-9]{24}\.(webp|jpg|png)$/D';
-const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => [], 'destaques' => [], 'excluidos' => [], 'precos' => []];
+const CODIGO_PEDIDO = '/^[A-HJ-NP-Z2-9]{6}$/D';
+const VAZIO = ['fotos' => [], 'extras' => [], 'novos' => [], 'categorias' => [], 'gramaturas' => [], 'destaques' => [], 'excluidos' => [], 'precos' => [], 'ocultos' => []];
 
 class Erro extends RuntimeException {}
+
+function agora(): DateTimeImmutable { return new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo')); }
+
+/** Pedidos enviados pelo carrinho: um arquivo por mês, com o código do pedido como chave. */
+function arquivo_pedidos(DateTimeInterface $d): string { return 'pedidos-' . $d->format('Y-m') . '.json'; }
+
+/**
+ * Produtos e regras do site, para conferir os pedidos no servidor. Lê assets/produtos.js e
+ * assets/precos.js, que precisam manter um produto por linha, no formato atual.
+ */
+function catalogo(): array {
+    $js = fn(string $f): string => (string) file_get_contents(dirname(__DIR__) . '/assets/' . $f);
+    preg_match_all("/^\s*\{ f: '([^']+)', n: '([^']+)', c: '[^']+', v: '([^']+)'/m", $js('produtos.js'), $ps, PREG_SET_ORDER);
+    preg_match_all("/^\s*'([a-z0-9-]+)': \[([\d.]+), (\d+)\]/m", $txt = $js('precos.js'), $vs, PREG_SET_ORDER);
+    if (!$ps || !$vs || !preg_match('/descontoCaixa: ([\d.]+)/', $txt, $de) || !preg_match('/entregaGratis: ([\d.]+)/', $txt, $mi)) {
+        throw new Erro('Não foi possível ler o catálogo.');
+    }
+    $d = ler_json('site.json', VAZIO);
+    $precos = $d['precos'];
+    foreach ($vs as $v) $precos[$v[1]] ??= ['un' => (int) round((float) $v[2] * 100), 'cx' => (int) $v[3]];
+    $l = [];
+    foreach ($ps as $p) $l[$p[1]] = ['n' => $p[2], 'v' => $p[3]];
+    foreach ($d['novos'] as $p) $l[$p['id']] = ['n' => $p['n'], 'v' => $p['v']];
+    foreach ($l as $id => $p) $l[$id] = $p + ($precos[$id] ?? ['un' => 0, 'cx' => 0]);
+    return [$l, ['desconto' => (float) $de[1], 'minimo' => (int) round((float) $mi[1] * 100)]];
+}
 
 function preparar_pasta(): void {
     foreach ([PASTA, FOTOS, PASTA . '/sessoes'] as $p) {

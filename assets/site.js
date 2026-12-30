@@ -192,6 +192,17 @@ try {
 const valor = (x) => (x.t === 'cx' ? prod(x.id).caixa : prod(x.id).un) * x.q;
 const total = () => itens.reduce((s, x) => s + valor(x), 0);
 const tipo = (x) => (x.t === 'cx' ? `Caixa com ${prod(x.id).cx}` : 'Unidade');
+/* número do pedido: vai na mensagem e no relatório do painel. Vale até esvaziar o carrinho ou passar 12 horas do envio */
+let numero = null;
+try { numero = JSON.parse(localStorage.getItem('dukky-pedido')); } catch { /* começa outro */ }
+const guardarNumero = () => { try { localStorage.setItem('dukky-pedido', JSON.stringify(numero)); } catch { /* só nesta visita */ } };
+const codigo = () => {
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(numero?.c) || (numero.t && Date.now() - numero.t > 432e5)) {
+    numero = { c: [...crypto.getRandomValues(new Uint8Array(6))].map((b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join(''), t: 0 };
+    guardarNumero();
+  }
+  return numero.c;
+};
 const mensagem = () => {
   const t = total(), nome = $('#cNome').value.trim();
   const linhas = itens.map((x, i) => {
@@ -199,7 +210,7 @@ const mensagem = () => {
     return `${i + 1}. ${p.n} (${p.v})\n   ${q}: ${brl(valor(x))}`;
   });
   const como = t < LIMITE || recebe === 'retirada' ? `Retirada na ${R.retirada}` : recebe === 'entrega' ? `Entrega grátis em ${R.cidade}` : `Entrega fora de ${R.cidade} (a combinar)`;
-  return `Olá! Quero fazer este pedido pelo site da Dukky Gannbas:\n\n${linhas.join('\n')}\n\n*Total: ${brl(t)}*\nRecebimento: ${como}\nPrazo: ${R.prazo}${nome ? '\nNome: ' + nome : ''}`;
+  return `Olá! Quero fazer este pedido pelo site da Dukky Gannbas:\n\nPedido nº ${codigo()}\n\n${linhas.join('\n')}\n\n*Total: ${brl(t)}*\nRecebimento: ${como}\nPrazo: ${R.prazo}${nome ? '\nNome: ' + nome : ''}`;
 };
 const atualizarLink = () => { $('#cEnviar').href = waLink(mensagem()); };
 const mostrarCarrinho = () => {
@@ -250,9 +261,16 @@ $('#cFechar').onclick = () => carrinho.close();
 $('#cVoltar').onclick = $('#cMais').onclick = () => { carrinho.close(); $('#comprar').scrollIntoView(); };
 carrinho.addEventListener('close', () => { document.body.style.overflow = ''; });
 carrinho.addEventListener('click', (e) => { if (e.target === carrinho) carrinho.close(); });
-$('#cLimpar').onclick = () => { itens = []; mostrarCarrinho(); $('#cFechar').focus(); };
+$('#cLimpar').onclick = () => { itens = []; numero = null; guardarNumero(); mostrarCarrinho(); $('#cFechar').focus(); };
 $('#cRecebe').addEventListener('change', (e) => { recebe = e.target.value; atualizarLink(); });
 $('#cNome').addEventListener('input', atualizarLink);
+/* registra o pedido no painel sem atrasar a abertura do WhatsApp; se falhar, o pedido segue do mesmo jeito */
+$('#cEnviar').addEventListener('click', () => {
+  atualizarLink();
+  const corpo = JSON.stringify({ c: codigo(), itens, recebe, nome: $('#cNome').value.trim() });
+  numero.t = Date.now(); guardarNumero();
+  fetch('painel/pedido.php', { method: 'POST', body: corpo, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+});
 mostrarCarrinho();
 
 /* menu do celular */

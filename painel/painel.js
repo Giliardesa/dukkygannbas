@@ -76,6 +76,13 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
   if (produto) {
     c.append(linhaPreco(produto.id));
     acoes.prepend(botao('Alterar preço', '', () => abrir({ titulo: 'Preço: ' + nome + ' (' + produto.v + ')', acao: 'preco', campos: alvo, preco: produto.id, semFoto: true, ok: 'Preço atualizado no site.' })));
+    const oculto = D.ocultos.includes(produto.id);
+    c.classList.toggle('oculto', oculto);
+    if (oculto) c.append(el('span', { className: 'selo fora', textContent: 'Oculto: não aparece no site' }));
+    const bo = botao(oculto ? 'Mostrar no site' : 'Ocultar do site', '', async () => {
+      bo.disabled = true;
+      try { D = (await enviar('ocultar', { ...alvo, ligar: oculto ? '' : '1' })).dados; listar(); recado(nome + (oculto ? ' voltou a aparecer no site.' : ' não aparece mais no site.')); } catch (x) { bo.disabled = false; recado(x.message); }
+    });
     const dest = D.destaques.includes(produto.id);
     if (dest) c.append(el('span', { className: 'selo dest', textContent: '★ Destaque' }));
     const bd = botao(dest ? '★ Tirar do destaque' : '☆ Marcar como destaque', '', async () => {
@@ -91,6 +98,7 @@ function cartao(nome, sub, foto, trocada, alvo, cfgFoto, produto) {
     })));
     acoes.append(botao('Adicionar mais uma foto', '', () => abrir({ titulo: 'Mais uma foto: ' + nome, acao: 'extra', campos: alvo, ok: 'Foto adicionada ao produto.', ...cfgFoto, dica: 'Ela aparece quando a pessoa abre os detalhes do produto.' })));
     if (produto.novo) acoes.append(botao('Editar texto', '', () => abrir({ titulo: 'Editar produto', acao: 'produto', campos: alvo, produto: produto.novo, preco: produto.id, semFoto: true, ok: 'Produto atualizado no site.' })));
+    acoes.append(bo);
     acoes.append(botao('Excluir produto', 'perigo', () => direto('Excluir ' + nome + ' (' + produto.v + ') do site?', 'excluir', alvo, 'Produto excluído do site. Ele está em Produtos excluídos, no fim da página.')));
   }
   c.append(acoes);
@@ -183,7 +191,7 @@ async function moverDestaque(grupo, de, para) {
   listarDestaques();
 }
 function listarDestaques() {
-  const itens = D.destaques.map((id) => todosProdutos().find((p) => (p.f || p.id) === id)).filter(Boolean).map((p) => ({ ...p, id: p.f || p.id }));
+  const itens = D.destaques.map((id) => todosProdutos().find((p) => (p.f || p.id) === id && !D.ocultos.includes(id))).filter(Boolean).map((p) => ({ ...p, id: p.f || p.id }));
   const grams = [...new Set(itens.flatMap((p) => TAM.lista(p.v)))].sort((a, b) => TAM.valor(a) - TAM.valor(b));
   $('#destaques').replaceChildren(...grams.map((g) => {
     const grupo = itens.filter((p) => TAM.lista(p.v).includes(g));
@@ -208,7 +216,7 @@ function listar() {
     ...D.novos.map((p) => ({ ...p, novo: p, img: url(p.foto) })),
     ...BASE.map((p) => { const t = D.fotos['produto:' + p.f]; return { ...p, id: p.f, trocada: !!t, img: t ? url(t) : IMG + 'cat/' + p.f + '.webp' }; }),
   ].sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v));
-  const itens = todos.filter((p) => !excluido(p) && tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)) && (!$('#fSem').checked || !preco(p.id).un));
+  const itens = todos.filter((p) => !excluido(p) && tirarAcento(p.n + ' ' + p.c + ' ' + p.v).includes(q) && (!cat || p.c === cat) && (!gram || TAM.lista(p.v).includes(gram)) && (!$('#fDest').checked || D.destaques.includes(p.id)) && (!$('#fSem').checked || !preco(p.id).un) && (!$('#fOculto').checked || D.ocultos.includes(p.id)));
   const saiu = todos.filter(excluido);
   $('#excluidos').hidden = !saiu.length;
   $('#listaExcluidos').replaceChildren(...saiu.map(cartaoExcluido));
@@ -403,7 +411,11 @@ ed.addEventListener('submit', async (e) => {
 });
 $('#novo').onclick = () => abrir({ titulo: 'Adicionar produto', acao: 'produto', campos: {}, ok: 'Produto adicionado ao site.', ...FOTO_PRODUTO });
 $('#fabNova').onclick = () => abrir({ titulo: 'Adicionar fotos da fábrica', acao: 'fab-adicionar', varias: true, ...FOTO_FABRICA, dica: 'Pode escolher várias de uma vez. ' + FOTO_FABRICA.dica });
-for (const c of ['#busca', '#fCat', '#fGram', '#fDest', '#fSem']) $(c).addEventListener('input', listar);
+for (const c of ['#busca', '#fCat', '#fGram', '#fDest', '#fSem', '#fOculto']) $(c).addEventListener('input', listar);
 $('#sair').onclick = async () => { try { await enviar('sair'); } finally { location.reload(); } };
 listar();
+window.DUKKY_RELATORIOS({ $, el, botao, enviar, recado, produtos: () => [...BASE, ...D.novos].map((p) => {
+  const id = p.f || p.id;
+  return { ...p, ...preco(id), destaque: D.destaques.includes(id), situacao: excluido(p) ? 'Excluído' : D.ocultos.includes(id) ? 'Oculto' : 'No site' };
+}).sort((a, b) => alfabetica(a.n, b.n) || TAM.valor(a.v) - TAM.valor(b.v)) });
 })();
