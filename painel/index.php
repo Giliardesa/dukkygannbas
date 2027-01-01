@@ -154,8 +154,8 @@ $cfg = ['token' => $_SESSION['csrf'] ?? '', 'limite' => limite_envio(), 'dados' 
 </dialog>
 <div id="recado" role="status" hidden></div>
 <script src="../assets/produtos.js?v=11"></script>
-<script src="../assets/precos.js?v=3"></script>
+<script src="../assets/precos.js?v=4"></script>
 <?php endif ?>
-<?php if ($tela !== 'erro'): ?><?php if ($tela === 'painel'): ?><script src="relatorios.js?v=1"></script><?php endif ?><script src="painel.js?v=9"></script><?php endif ?>
+<?php if ($tela !== 'erro'): ?><?php if ($tela === 'painel'): ?><script src="relatorios.js?v=2"></script><?php endif ?><script src="painel.js?v=9"></script><?php endif ?>
 </body>
 </html>

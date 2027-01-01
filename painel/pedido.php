@@ -32,7 +32,7 @@ try {
         if ($tipo !== 'un' && ($tipo !== 'cx' || !$p['cx'])) sair(400);
         $valor = $q * ($tipo === 'cx' ? (int) round($p['un'] * $p['cx'] * (100 - $regras['desconto']) / 100) : $p['un']);
         $total += $valor;
-        $itens[] = ['n' => $p['n'], 'v' => $p['v'], 'cx' => $tipo === 'cx' ? $p['cx'] : 0, 'q' => $q, 'valor' => $valor];
+        $itens[] = ['n' => $p['n'], 'v' => $p['v'], 'cx' => $tipo === 'cx' ? $p['cx'] : 0, 'q' => $q, 'valor' => $valor] + (isset($p['kit']) ? ['kit' => $p['kit']] : []);
     }
     if (!$itens) sair(400);
     $como = $e['recebe'] ?? '';

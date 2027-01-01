@@ -83,6 +83,11 @@ const compra = (p, onde) => (p.un ? `<div class="compra" data-id="${esc(p.id)}">
   : `<div class="consulta"><p>Preço sob consulta</p><a class="btn ghost" target="_blank" rel="noopener" href="${waLink('Olá! Vim pelo site e quero saber o preço do ' + p.n + ' (' + p.v + ').')}">Perguntar o preço</a></div>`);
 const loja = [...P.filter((p) => p.un), ...P.filter((p) => !p.un)];
 $('#lojaGrid').innerHTML = loja.map((p) => `<article class="item" data-c="${esc(p.c)}"><div class="pic${p.cena ? ' cena' : ''}"><img src="${p.img}" alt="" loading="lazy"></div><div class="dados"><h3>${esc(p.n)}</h3><p class="vol">${esc(p.v)}</p>${compra(p, 'loja')}</div></article>`).join('');
+/* kits: aparecem só se todos os produtos estiverem no site e com preço */
+const KITS = window.DUKKY_KITS.map((k) => ({ ...k, id: k.f, kit: k.itens.length, img: I + k.f + '.webp' + V, prods: k.itens.map((id) => P.find((p) => p.id === id)), un: window.DUKKY_PRECO_KIT(k, painel.precos) }))
+  .filter((k) => k.un && k.prods.every(Boolean));
+$('#kits').hidden = !KITS.length;
+$('#kitGrid').innerHTML = KITS.map((k) => `<article class="kit"><img src="${k.img}" alt="${esc(k.prods.map((p) => p.n).join(', '))}" loading="lazy" width="864" height="1152"><div><p class="kicker">Kit</p><h2>${esc(k.n)}</h2><p class="lead">${esc(k.v)}:</p><ul>${k.prods.map((p) => `<li>${esc(p.n)}</li>`).join('')}</ul><p class="kpreco">${brl(k.un)}</p><div class="compra" data-id="${esc(k.id)}"><div class="acao"><div class="qtd"><button type="button" data-q="-1" aria-label="Diminuir quantidade">−</button><output aria-label="Quantidade">1</output><button type="button" data-q="1" aria-label="Aumentar quantidade">+</button></div><button type="button" class="btn solid por">Adicionar</button></div></div></div></article>`).join('');
 /* foto enviada pelo painel com fundo: preenche o quadro */
 const temFundo = (im) => {
   const c = document.createElement('canvas'); c.width = c.height = 24;
@@ -182,7 +187,7 @@ verLoja();
 
 /* -------- carrinho: fica guardado no aparelho da pessoa; o pedido segue pelo WhatsApp -------- */
 const carrinho = $('#carrinho'), GUARDA = 'dukky-carrinho', MAX = 999;
-const prod = (id) => P.find((p) => p.id === id && p.un);
+const prod = (id) => [...P, ...KITS].find((p) => p.id === id && p.un);
 let itens = [], recebe = 'entrega';
 try {
   itens = JSON.parse(localStorage.getItem(GUARDA) || '[]')
@@ -191,7 +196,7 @@ try {
 } catch { itens = []; }
 const valor = (x) => (x.t === 'cx' ? prod(x.id).caixa : prod(x.id).un) * x.q;
 const total = () => itens.reduce((s, x) => s + valor(x), 0);
-const tipo = (x) => (x.t === 'cx' ? `Caixa com ${prod(x.id).cx}` : 'Unidade');
+const tipo = (x) => (x.t === 'cx' ? `Caixa com ${prod(x.id).cx}` : prod(x.id).kit ? 'Kit' : 'Unidade');
 /* número do pedido: vai na mensagem e no relatório do painel. Vale até esvaziar o carrinho ou passar 12 horas do envio */
 let numero = null;
 try { numero = JSON.parse(localStorage.getItem('dukky-pedido')); } catch { /* começa outro */ }
@@ -206,8 +211,8 @@ const codigo = () => {
 const mensagem = () => {
   const t = total(), nome = $('#cNome').value.trim();
   const linhas = itens.map((x, i) => {
-    const p = prod(x.id), q = x.t === 'cx' ? `${x.q} ${x.q === 1 ? 'caixa' : 'caixas'} com ${p.cx}` : `${x.q} ${x.q === 1 ? 'unidade' : 'unidades'}`;
-    return `${i + 1}. ${p.n} (${p.v})\n   ${q}: ${brl(valor(x))}`;
+    const p = prod(x.id), q = x.t === 'cx' ? `${x.q} ${x.q === 1 ? 'caixa' : 'caixas'} com ${p.cx}` : `${x.q} ${p.kit ? (x.q === 1 ? 'kit' : 'kits') : x.q === 1 ? 'unidade' : 'unidades'}`;
+    return `${i + 1}. ${p.n} (${p.kit ? p.prods.map((k) => k.n.replace('Aromatizante ', '')).join(', ') + '; ' : ''}${p.v})\n   ${q}: ${brl(valor(x))}`;
   });
   const como = t < LIMITE || recebe === 'retirada' ? `Retirada na ${R.retirada}` : recebe === 'entrega' ? `Entrega grátis em ${R.cidade}` : `Entrega fora de ${R.cidade} (a combinar)`;
   return `Olá! Quero fazer este pedido pelo site da Dukky Gannbas:\n\nPedido nº ${codigo()}\n\n${linhas.join('\n')}\n\n*Total: ${brl(t)}*\nRecebimento: ${como}\nPrazo: ${R.prazo}${nome ? '\nNome: ' + nome : ''}`;
@@ -240,7 +245,7 @@ document.addEventListener('click', (e) => {
   const cx = e.target.closest('.compra'); if (!cx) return;
   const out = cx.querySelector('output'), b = e.target.closest('button'); if (!b) return;
   if (b.dataset.q) { out.textContent = clamp(+out.textContent + +b.dataset.q, 1, MAX); return; }
-  adicionar(cx.dataset.id, cx.querySelector('input:checked').value, +out.textContent);
+  adicionar(cx.dataset.id, cx.querySelector('input:checked')?.value || 'un', +out.textContent);
   out.textContent = 1;
   b.textContent = 'Adicionado'; b.classList.add('feito');
   clearTimeout(b.volta); b.volta = setTimeout(() => { b.textContent = 'Adicionar'; b.classList.remove('feito'); }, 1800);

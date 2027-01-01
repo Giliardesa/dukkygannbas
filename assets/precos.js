@@ -53,3 +53,12 @@ window.DUKKY_PRECO = (id, doPainel) => {
   const { un, cx } = (doPainel || {})[id] || (t ? { un: Math.round(t[0] * 100), cx: t[1] } : { un: 0, cx: 0 });
   return { un, cx, caixa: Math.round(un * cx * (100 - window.DUKKY_COMPRA.descontoCaixa) / 100) };
 };
+/* -------- kits: soma do preço da unidade de cada produto, com desconto (%). Um kit por linha: o painel também lê daqui --------
+   Se algum produto do kit estiver oculto, excluído ou sem preço, o kit sai do site. Foto em assets/img/<f>.webp */
+window.DUKKY_KITS = [
+  { f: 'kit-aromatizantes', n: 'Kit Aromatizantes', v: '3 frascos de 500 ml', desconto: 5, itens: ['flor-borboletas', 'angelus', 'iconico'] },
+];
+window.DUKKY_PRECO_KIT = (k, doPainel) => {
+  const l = k.itens.map((id) => window.DUKKY_PRECO(id, doPainel).un);
+  return l.every(Boolean) ? Math.round(l.reduce((s, v) => s + v, 0) * (100 - k.desconto) / 100) : 0;
+};

@@ -74,7 +74,7 @@ const COMO = { entrega: 'Entrega grátis em Ipatinga', retirada: 'Retirada', for
 const de = $('#pedDe'), ate = $('#pedAte');
 de.value = hoje.slice(0, 8) + '01'; ate.value = hoje;
 let pedidos = [], vez = 0;
-const qtd = (i) => (i.cx ? `${i.q} ${i.q === 1 ? 'caixa' : 'caixas'} com ${i.cx}` : `${i.q} ${i.q === 1 ? 'unidade' : 'unidades'}`);
+const qtd = (i) => (i.cx ? `${i.q} ${i.q === 1 ? 'caixa' : 'caixas'} com ${i.cx}` : `${i.q} ${i.kit ? (i.q === 1 ? 'kit' : 'kits') : i.q === 1 ? 'unidade' : 'unidades'}`);
 function mostrar() {
   const n = pedidos.length;
   $('#pedResumo').textContent = n ? `${n} ${n === 1 ? 'pedido enviado' : 'pedidos enviados'}, somando ${reais(pedidos.reduce((s, p) => s + p.total, 0))}.` : 'Nenhum pedido neste período.';
@@ -103,7 +103,7 @@ $('#baixarPedidos').onclick = () => {
     { nome: 'Pedidos', colunas: [['Pedido', 11], ['Data', 12], ['Hora', 8], ['Cliente', 30], ['Recebimento', 28], ['Total', 15, 'reais']],
       linhas: pedidos.map((p) => [p.c, dia(p.t), hora(p.t), p.nome, COMO[p.como], p.total / 100]) },
     { nome: 'Itens', colunas: [['Pedido', 11], ['Data', 12], ['Produto', 44], ['Gramatura', 13], ['Compra', 14], ['Quantidade', 13, 'numero'], ['Total de unidades', 18, 'numero'], ['Valor', 15, 'reais']],
-      linhas: pedidos.flatMap((p) => p.itens.map((i) => [p.c, dia(p.t), i.n, i.v, i.cx ? 'Caixa com ' + i.cx : 'Unidade', i.q, i.q * (i.cx || 1), i.valor / 100])) },
+      linhas: pedidos.flatMap((p) => p.itens.map((i) => [p.c, dia(p.t), i.n, i.v, i.cx ? 'Caixa com ' + i.cx : i.kit ? 'Kit com ' + i.kit : 'Unidade', i.q, i.q * (i.cx || i.kit || 1), i.valor / 100])) },
   ]), `pedidos-dukky-${de.value}-a-${ate.value}.xlsx`);
   recado('Relatório de pedidos baixado.');
 };

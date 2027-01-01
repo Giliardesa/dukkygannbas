@@ -217,6 +217,16 @@ section{scroll-margin-top:var(--nav)}
 .nota{margin:12px 0 0;text-align:center;font-size:15px;color:var(--mute)}
 #cVazio{padding:32px 0}
 
+/* kits */
+.kits{padding:clamp(60px,8vw,100px) 0;background:var(--bg)}
+.kits[hidden]{display:none}
+.kit{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;max-width:960px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.4vw,28px)}
+.kit+.kit{margin-top:24px}
+.kit img{width:100%;height:auto;border-radius:14px}
+.kit ul{margin:12px 0 0;padding-left:22px}
+.kpreco{font-size:clamp(34px,3.6vw,44px);font-weight:700;line-height:1.1;margin:22px 0 16px}
+.kit .compra{max-width:380px}
+
 /* dúvidas */
 .faq{padding:clamp(70px,9vw,120px) 0;background:#fff}
 .two{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,6vw,80px)}
@@ -332,6 +342,8 @@ details p{margin:0;padding:0 22px 20px;color:var(--mute)}
   #nav #abrirCarrinho{margin-left:auto;padding:0 12px}
   #nav .btn.wa~#menuBtn{margin-left:0}
   .regras{gap:10px}
+  .kit{grid-template-columns:minmax(0,1fr)}
+  #kits{padding-bottom:110px}
   .regras li{padding:14px}
   .loja{grid-template-columns:minmax(0,1fr);gap:12px}
   .item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:12px;align-items:start}

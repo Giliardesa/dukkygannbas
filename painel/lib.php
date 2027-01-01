@@ -36,6 +36,14 @@ function catalogo(): array {
     foreach ($ps as $p) $l[$p[1]] = ['n' => $p[2], 'v' => $p[3]];
     foreach ($d['novos'] as $p) $l[$p['id']] = ['n' => $p['n'], 'v' => $p['v']];
     foreach ($l as $id => $p) $l[$id] = $p + ($precos[$id] ?? ['un' => 0, 'cx' => 0]);
+    // Kits: soma das unidades, com o desconto do kit.
+    preg_match_all("/^\s*\{ f: '([^']+)', n: '([^']+)', v: '([^']+)', desconto: ([\d.]+), itens: \[([^\]]+)\]/m", $txt, $ks, PREG_SET_ORDER);
+    foreach ($ks as $k) {
+        preg_match_all("/'([^']+)'/", $k[5], $ids);
+        $un = array_map(fn($id) => $l[$id]['un'] ?? 0, $ids[1]);
+        $valor = in_array(0, $un, true) ? 0 : (int) round(array_sum($un) * (100 - (float) $k[4]) / 100);
+        $l[$k[1]] = ['n' => $k[2], 'v' => $k[3], 'un' => $valor, 'cx' => 0, 'kit' => count($un)];
+    }
     return [$l, ['desconto' => (float) $de[1], 'minimo' => (int) round((float) $mi[1] * 100)]];
 }
 
